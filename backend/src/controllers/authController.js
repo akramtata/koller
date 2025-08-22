@@ -1,215 +1,553 @@
-const jwt = require('jsonwebtoken');
-const { AppError } = require('../middleware/errorHandler');
-const { validationResult } = require('express-validator');
-const crypto = require('crypto');
 const User = require('../models/User');
-const activityController = require('./activityController');
+const jwt = require('jsonwebtoken');
+const bcrypt = require('bcryptjs');
+const crypto = require('crypto');
+const { validationResult } = require('express-validator');
 
-// Helper function to create and send JWT token
-const createSendToken = (user, statusCode, res) => {
-  const token = jwt.sign({ id: user._id, role: user.role }, process.env.JWT_SECRET, {
-    expiresIn: process.env.JWT_EXPIRES_IN || '1d',
-  });
-  const userObj = user.toObject ? user.toObject() : user;
-  delete userObj.password;
-  res.status(statusCode).json({
-    status: 'success',
-    token,
-    data: { user: userObj },
+// Generate JWT Token
+const generateToken = (userId) => {
+  return jwt.sign({ id: userId }, process.env.JWT_SECRET, {
+    expiresIn: process.env.JWT_EXPIRES_IN || '90d'
   });
 };
 
-exports.register = async (req, res, next) => {
+// Send token response
+const sendTokenResponse = (user, statusCode, res) => {
+  const token = generateToken(user._id);
+
+  // Remove password from output
+  user.password = undefined;
+
+  res.status(statusCode).json({
+    status: 'success',
+    token,
+    data: {
+      user
+    }
+  });
+};
+
+// @desc    Register user
+// @route   POST /api/auth/register
+// @access  Public
+exports.register = async (req, res) => {
   try {
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
-      return next(new AppError('Invalid input data', 400));
+      return res.status(400).json({
+        status: 'error',
+        message: 'Validation failed',
+        errors: errors.array()
+      });
     }
 
-    const { firstName, lastName, email, password, role, departmentId } = req.body;
+    const { firstName, lastName, email, password, role, studentId, department } = req.body;
 
     // Check if user already exists
     const existingUser = await User.findOne({ email });
     if (existingUser) {
-      return next(new AppError('User already exists with this email', 400));
+      return res.status(400).json({
+        status: 'error',
+        message: 'User with this email already exists'
+      });
     }
 
+    // Check if student ID already exists (for students)
+    if (role === 'student' && studentId) {
+      const existingStudent = await User.findOne({ studentId });
+      if (existingStudent) {
+        return res.status(400).json({
+          status: 'error',
+          message: 'Student ID already exists'
+        });
+      }
+    }
+
+    // Create user
     const user = await User.create({
       firstName,
       lastName,
       email,
       password,
-      role,
-      departmentId
+      role: role || 'student',
+      studentId: role === 'student' ? studentId : undefined,
+      department
     });
 
-    createSendToken(user, 201, res);
+    // Generate email verification token
+    const verificationToken = user.createEmailVerificationToken();
+    await user.save();
+
+    // TODO: Send verification email
+    // await sendVerificationEmail(user.email, verificationToken);
+
+    sendTokenResponse(user, 201, res);
   } catch (error) {
-    next(error);
+    console.error('Registration error:', error);
+    res.status(500).json({
+      status: 'error',
+      message: 'Internal server error during registration'
+    });
   }
 };
 
-exports.login = async (req, res, next) => {
+// @desc    Login user
+// @route   POST /api/auth/login
+// @access  Public
+exports.login = async (req, res) => {
   try {
-    const { email, password } = req.body;
-    if (!email || !password) {
-      return next(new AppError('Please provide email and password!', 400));
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+      return res.status(400).json({
+        status: 'error',
+        message: 'Validation failed',
+        errors: errors.array()
+      });
     }
 
-    // Find user by email
-    const user = await User.findOne({ email });
-    if (!user) {
-      return next(new AppError('Incorrect email or password', 401));
+    const { email, password } = req.body;
+
+    // Check if user exists and password is correct
+    const user = await User.findOne({ email }).select('+password');
+    if (!user || !(await user.comparePassword(password))) {
+      return res.status(401).json({
+        status: 'error',
+        message: 'Invalid email or password'
+      });
     }
-    const passwordOk = await user.correctPassword(password);
-    if (!passwordOk) {
-      return next(new AppError('Incorrect email or password', 401));
+
+    // Check if user is active
+    if (!user.isActive) {
+      return res.status(401).json({
+        status: 'error',
+        message: 'Account is deactivated. Please contact administrator.'
+      });
     }
-    if (user.isActive === false) {
-      return next(new AppError('User is not active', 403));
-    }
+
     // Update last login
     user.lastLogin = new Date();
     await user.save();
 
-    // Create login activity
-    await activityController.createActivity(
-      user._id,
-      'login',
-      'User logged in successfully',
-      { timestamp: new Date() }
-    );
-
-    createSendToken(user, 200, res);
+    sendTokenResponse(user, 200, res);
   } catch (error) {
-    next(error);
+    console.error('Login error:', error);
+    res.status(500).json({
+      status: 'error',
+      message: 'Internal server error during login'
+    });
   }
 };
 
-exports.protect = async (req, res, next) => {
+// @desc    Logout user
+// @route   POST /api/auth/logout
+// @access  Private
+exports.logout = async (req, res) => {
   try {
-    // 1) Getting token and check if it exists
-    let token;
-    if (req.headers.authorization && req.headers.authorization.startsWith('Bearer')) {
-      token = req.headers.authorization.split(' ')[1];
-    }
-
-    if (!token) {
-      return next(new AppError('You are not logged in! Please log in to get access.', 401));
-    }
-
-    // 2) Verification token
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
-
-    // 3) Check if user still exists
-    const user = await User.findByPk(decoded.id);
-    if (!user) {
-      return next(new AppError('The user belonging to this token no longer exists.', 401));
-    }
-
-    // 4) Check if user changed password after the token was issued
-    if (user.changedPasswordAfter(decoded.iat)) {
-      return next(new AppError('User recently changed password! Please log in again.', 401));
-    }
-
-    // GRANT ACCESS TO PROTECTED ROUTE
-    req.user = user;
-    next();
+    // In a real application, you might want to blacklist the token
+    // For now, we'll just send a success response
+    res.status(200).json({
+      status: 'success',
+      message: 'Logged out successfully'
+    });
   } catch (error) {
-    next(error);
+    console.error('Logout error:', error);
+    res.status(500).json({
+      status: 'error',
+      message: 'Internal server error during logout'
+    });
   }
 };
 
-exports.restrictTo = (...roles) => {
-  return (req, res, next) => {
-    if (!roles.includes(req.user.role)) {
-      return next(new AppError('You do not have permission to perform this action', 403));
+// @desc    Get current user
+// @route   GET /api/auth/me
+// @access  Private
+exports.getMe = async (req, res) => {
+  try {
+    const user = await User.findById(req.user.id)
+      .populate('department', 'name code')
+      .select('-password');
+
+    if (!user) {
+      return res.status(404).json({
+        status: 'error',
+        message: 'User not found'
+      });
     }
-    next();
-  };
+
+    res.status(200).json({
+      status: 'success',
+      data: {
+        user
+      }
+    });
+  } catch (error) {
+    console.error('Get me error:', error);
+    res.status(500).json({
+      status: 'error',
+      message: 'Internal server error while fetching user data'
+    });
+  }
 };
 
-exports.forgotPassword = async (req, res, next) => {
+// @desc    Update user profile
+// @route   PUT /api/auth/update-profile
+// @access  Private
+exports.updateProfile = async (req, res) => {
   try {
-    // 1) Get user based on POSTed email
-    const user = await User.findOne({ where: { email: req.body.email } });
-    if (!user) {
-      return next(new AppError('There is no user with that email address.', 404));
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+      return res.status(400).json({
+        status: 'error',
+        message: 'Validation failed',
+        errors: errors.array()
+      });
     }
 
-    // 2) Generate the random reset token
+    const { firstName, lastName, phone, dateOfBirth, address, preferences } = req.body;
+
+    // Find user and update
+    const user = await User.findByIdAndUpdate(
+      req.user.id,
+      {
+        firstName,
+        lastName,
+        phone,
+        dateOfBirth,
+        address,
+        preferences
+      },
+      {
+        new: true,
+        runValidators: true
+      }
+    ).select('-password');
+
+    if (!user) {
+      return res.status(404).json({
+        status: 'error',
+        message: 'User not found'
+      });
+    }
+
+    res.status(200).json({
+      status: 'success',
+      data: {
+        user
+      }
+    });
+  } catch (error) {
+    console.error('Update profile error:', error);
+    res.status(500).json({
+      status: 'error',
+      message: 'Internal server error while updating profile'
+    });
+  }
+};
+
+// @desc    Change password
+// @route   PUT /api/auth/change-password
+// @access  Private
+exports.changePassword = async (req, res) => {
+  try {
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+      return res.status(400).json({
+        status: 'error',
+        message: 'Validation failed',
+        errors: errors.array()
+      });
+    }
+
+    const { currentPassword, newPassword } = req.body;
+
+    // Get user with password
+    const user = await User.findById(req.user.id).select('+password');
+    if (!user) {
+      return res.status(404).json({
+        status: 'error',
+        message: 'User not found'
+      });
+    }
+
+    // Check current password
+    if (!(await user.comparePassword(currentPassword))) {
+      return res.status(401).json({
+        status: 'error',
+        message: 'Current password is incorrect'
+      });
+    }
+
+    // Update password
+    user.password = newPassword;
+    user.passwordChangedAt = Date.now() - 1000;
+    await user.save();
+
+    res.status(200).json({
+      status: 'success',
+      message: 'Password changed successfully'
+    });
+  } catch (error) {
+    console.error('Change password error:', error);
+    res.status(500).json({
+      status: 'error',
+      message: 'Internal server error while changing password'
+    });
+  }
+};
+
+// @desc    Forgot password
+// @route   POST /api/auth/forgot-password
+// @access  Public
+exports.forgotPassword = async (req, res) => {
+  try {
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+      return res.status(400).json({
+        status: 'error',
+        message: 'Validation failed',
+        errors: errors.array()
+      });
+    }
+
+    const { email } = req.body;
+
+    const user = await User.findOne({ email });
+    if (!user) {
+      return res.status(404).json({
+        status: 'error',
+        message: 'User with this email does not exist'
+      });
+    }
+
+    // Generate reset token
     const resetToken = user.createPasswordResetToken();
     await user.save();
 
-    // 3) Send it to user's email
-    // TODO: Implement email sending functionality
+    // TODO: Send reset email
+    // await sendPasswordResetEmail(user.email, resetToken);
 
     res.status(200).json({
       status: 'success',
-      message: 'Token sent to email!'
+      message: 'Password reset token sent to email'
     });
   } catch (error) {
-    next(error);
+    console.error('Forgot password error:', error);
+    res.status(500).json({
+      status: 'error',
+      message: 'Internal server error while processing forgot password'
+    });
   }
 };
 
-exports.resetPassword = async (req, res, next) => {
+// @desc    Reset password
+// @route   PUT /api/auth/reset-password/:token
+// @access  Public
+exports.resetPassword = async (req, res) => {
   try {
-    // 1) Get user based on the token
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+      return res.status(400).json({
+        status: 'error',
+        message: 'Validation failed',
+        errors: errors.array()
+      });
+    }
+
+    const { token } = req.params;
+    const { password } = req.body;
+
+    // Hash token
     const hashedToken = crypto
       .createHash('sha256')
-      .update(req.params.token)
+      .update(token)
       .digest('hex');
 
+    // Find user by token and check if expired
     const user = await User.findOne({
-      where: {
-        passwordResetToken: hashedToken,
-        passwordResetExpires: { [Op.gt]: Date.now() }
-      }
+      passwordResetToken: hashedToken,
+      passwordResetExpires: { $gt: Date.now() }
     });
 
-    // 2) If token has not expired, and there is user, set the new password
     if (!user) {
-      return next(new AppError('Token is invalid or has expired', 400));
+      return res.status(400).json({
+        status: 'error',
+        message: 'Token is invalid or has expired'
+      });
     }
 
-    user.password = req.body.password;
-    user.passwordResetToken = null;
-    user.passwordResetExpires = null;
+    // Set new password
+    user.password = password;
+    user.passwordResetToken = undefined;
+    user.passwordResetExpires = undefined;
+    user.passwordChangedAt = Date.now() - 1000;
     await user.save();
 
-    // 3) Update changedPasswordAt property for the user
-    // 4) Log the user in, send JWT
-    createSendToken(user, 200, res);
-  } catch (error) {
-    next(error);
-  }
-};
-
-exports.updatePassword = async (req, res, next) => {
-  try {
-    const user = await User.findByPk(req.user.id);
-
-    if (!(await user.correctPassword(req.body.currentPassword))) {
-      return next(new AppError('Your current password is wrong.', 401));
-    }
-
-    user.password = req.body.newPassword;
-    await user.save();
-
-    createSendToken(user, 200, res);
-  } catch (error) {
-    next(error);
-  }
-};
-
-exports.getMe = async (req, res) => {
-  try {
     res.status(200).json({
       status: 'success',
-      user: req.user
+      message: 'Password reset successful'
     });
   } catch (error) {
-    res.status(500).json({ status: 'error', message: 'Server error' });
+    console.error('Reset password error:', error);
+    res.status(500).json({
+      status: 'error',
+      message: 'Internal server error while resetting password'
+    });
+  }
+};
+
+// @desc    Verify email
+// @route   GET /api/auth/verify-email/:token
+// @access  Public
+exports.verifyEmail = async (req, res) => {
+  try {
+    const { token } = req.params;
+
+    // Hash token
+    const hashedToken = crypto
+      .createHash('sha256')
+      .update(token)
+      .digest('hex');
+
+    // Find user by token and check if expired
+    const user = await User.findOne({
+      emailVerificationToken: hashedToken,
+      emailVerificationExpires: { $gt: Date.now() }
+    });
+
+    if (!user) {
+      return res.status(400).json({
+        status: 'error',
+        message: 'Verification token is invalid or has expired'
+      });
+    }
+
+    // Mark email as verified
+    user.isEmailVerified = true;
+    user.emailVerificationToken = undefined;
+    user.emailVerificationExpires = undefined;
+    await user.save();
+
+    res.status(200).json({
+      status: 'success',
+      message: 'Email verified successfully'
+    });
+  } catch (error) {
+    console.error('Email verification error:', error);
+    res.status(500).json({
+      status: 'error',
+      message: 'Internal server error while verifying email'
+    });
+  }
+};
+
+// @desc    Resend verification email
+// @route   POST /api/auth/resend-verification
+// @access  Private
+exports.resendVerification = async (req, res) => {
+  try {
+    const user = await User.findById(req.user.id);
+
+    if (!user) {
+      return res.status(404).json({
+        status: 'error',
+        message: 'User not found'
+      });
+    }
+
+    if (user.isEmailVerified) {
+      return res.status(400).json({
+        status: 'error',
+        message: 'Email is already verified'
+      });
+    }
+
+    // Generate new verification token
+    const verificationToken = user.createEmailVerificationToken();
+    await user.save();
+
+    // TODO: Send verification email
+    // await sendVerificationEmail(user.email, verificationToken);
+
+    res.status(200).json({
+      status: 'success',
+      message: 'Verification email sent successfully'
+    });
+  } catch (error) {
+    console.error('Resend verification error:', error);
+    res.status(500).json({
+      status: 'error',
+      message: 'Internal server error while resending verification'
+    });
+  }
+};
+
+// @desc    Refresh token
+// @route   POST /api/auth/refresh-token
+// @access  Private
+exports.refreshToken = async (req, res) => {
+  try {
+    const user = await User.findById(req.user.id).select('-password');
+
+    if (!user) {
+      return res.status(404).json({
+        status: 'error',
+        message: 'User not found'
+      });
+    }
+
+    if (!user.isActive) {
+      return res.status(401).json({
+        status: 'error',
+        message: 'Account is deactivated'
+      });
+    }
+
+    sendTokenResponse(user, 200, res);
+  } catch (error) {
+    console.error('Refresh token error:', error);
+    res.status(500).json({
+      status: 'error',
+      message: 'Internal server error while refreshing token'
+    });
+  }
+};
+
+// @desc    Delete account
+// @route   DELETE /api/auth/delete-account
+// @access  Private
+exports.deleteAccount = async (req, res) => {
+  try {
+    const { password } = req.body;
+
+    // Get user with password
+    const user = await User.findById(req.user.id).select('+password');
+    if (!user) {
+      return res.status(404).json({
+        status: 'error',
+        message: 'User not found'
+      });
+    }
+
+    // Verify password
+    if (!(await user.comparePassword(password))) {
+      return res.status(401).json({
+        status: 'error',
+        message: 'Password is incorrect'
+      });
+    }
+
+    // Delete user
+    await User.findByIdAndDelete(req.user.id);
+
+    res.status(200).json({
+      status: 'success',
+      message: 'Account deleted successfully'
+    });
+  } catch (error) {
+    console.error('Delete account error:', error);
+    res.status(500).json({
+      status: 'error',
+      message: 'Internal server error while deleting account'
+    });
   }
 }; 
