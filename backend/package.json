@@ -7,7 +7,8 @@
     "start": "node src/server.js",
     "dev": "nodemon src/server.js",
     "test": "jest",
-    "seed": "node src/utils/seeder.js"
+    "seed": "node src/utils/seeder.js",
+    "seed:saas": "node src/utils/saasSeeder.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",

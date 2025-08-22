@@ -13,6 +13,7 @@ const forumRoutes = require('./forumRoutes');
 const adminRoutes = require('./adminRoutes');
 const activityRoutes = require('./activityRoutes');
 const enrollmentRoutes = require('./enrollmentRoutes');
+const subscriptionRoutes = require('./subscription');
 
 const router = express.Router();
 
@@ -31,5 +32,6 @@ router.use('/forum', forumRoutes);
 router.use('/admin', adminRoutes);
 router.use('/activities', activityRoutes);
 router.use('/enrollments', enrollmentRoutes);
+router.use('/subscriptions', subscriptionRoutes);
 
 module.exports = router; 
