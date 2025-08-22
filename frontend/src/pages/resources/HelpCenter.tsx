@@ -6,7 +6,7 @@ import { HelpCircle } from 'lucide-react';
 
 const HelpCenter = () => {
   useEffect(() => {
-    document.title = 'Help Center | JigJiga University';
+    document.title = 'Help Center | TaTa University';
   }, []);
 
   return (

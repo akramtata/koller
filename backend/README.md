@@ -1,6 +1,6 @@
-# JigJiga University LMS Backend
+# TaTa University LMS Backend
 
-This is the backend system for the JigJiga University Learning Management System (LMS). It provides a robust API for managing courses, assignments, resources, and user interactions.
+This is the backend system for the TaTa University Learning Management System (LMS). It provides a robust API for managing courses, assignments, resources, and user interactions.
 
 ## Technology Stack
 

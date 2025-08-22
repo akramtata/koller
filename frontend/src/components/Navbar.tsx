@@ -65,7 +65,7 @@ const Navbar = () => {
           <Link to="/" className="flex items-center gap-2">
             <img 
               src="/lovable-uploads/145a2051-fa4b-4136-9797-fd77c15f5e01.png" 
-              alt="JigJiga University Logo" 
+              alt="TaTa University Logo" 
               className="h-14 w-auto"
             />
           </Link>

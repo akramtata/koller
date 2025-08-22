@@ -40,7 +40,7 @@ const InstructorResources = () => {
   ];
 
   useEffect(() => {
-    document.title = 'Resources | JigJiga University';
+    document.title = 'Resources | TaTa University';
     fetchResources();
     fetchCourses();
   }, [user?.id]);

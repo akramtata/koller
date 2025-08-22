@@ -56,7 +56,7 @@ const StudentResources = () => {
   ];
 
   useEffect(() => {
-    document.title = 'Resources | JigJiga University';
+    document.title = 'Resources | TaTa University';
     
     // This would be a real API call in production
     const fetchResources = async () => {

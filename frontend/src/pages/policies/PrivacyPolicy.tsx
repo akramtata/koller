@@ -5,7 +5,7 @@ import Footer from '../../components/Footer';
 
 const PrivacyPolicy = () => {
   useEffect(() => {
-    document.title = 'Privacy Policy | JigJiga University';
+    document.title = 'Privacy Policy | TaTa University';
   }, []);
 
   return (
@@ -21,8 +21,8 @@ const PrivacyPolicy = () => {
               
               <h2>1. Introduction</h2>
               <p>
-                JigJiga University ("we," "our," or "us") is committed to protecting your privacy. 
-                This Privacy Policy explains how your personal information is collected, used, and disclosed by JigJiga University.
+                TaTa University ("we," "our," or "us") is committed to protecting your privacy. 
+                This Privacy Policy explains how your personal information is collected, used, and disclosed by TaTa University.
               </p>
               
               <h2>2. Information We Collect</h2>
@@ -78,7 +78,7 @@ const PrivacyPolicy = () => {
               
               <h2>8. Contact Us</h2>
               <p>
-                If you have any questions about this Privacy Policy, please contact us at privacy@jigjigauniversity.edu.
+                If you have any questions about this Privacy Policy, please contact us at privacy@tatauniversity.edu.
               </p>
             </div>
           </div>

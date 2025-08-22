@@ -64,7 +64,7 @@ const CourseDetails = () => {
   };
 
   useEffect(() => {
-    document.title = `${course.title} | JIgJiga University`;
+    document.title = `${course.title} | TaTa University`;
   }, [course.title]);
 
   return (

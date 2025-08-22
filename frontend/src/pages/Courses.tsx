@@ -108,7 +108,7 @@ const Courses = () => {
   const [filteredCourses, setFilteredCourses] = useState(allCourses);
 
   useEffect(() => {
-    document.title = 'Courses | JIgJiga University';
+    document.title = 'Courses | TaTa University';
   }, []);
 
   useEffect(() => {
@@ -252,7 +252,7 @@ const Courses = () => {
               Ready to Start Learning?
             </h2>
             <p className="text-lg mb-8 max-w-2xl mx-auto">
-              Join thousands of students who are already learning and growing with JIgJiga University.
+              Join thousands of students who are already learning and growing with TaTa University.
             </p>
             <Link 
               to="/signup"

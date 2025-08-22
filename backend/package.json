@@ -1,7 +1,7 @@
 {
   "name": "jju-lms-backend",
   "version": "1.0.0",
-  "description": "JigJiga University Learning Management System Backend",
+  "description": "TaTa University Learning Management System Backend",
   "main": "src/server.js",
   "scripts": {
     "start": "node src/server.js",

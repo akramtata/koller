@@ -6,7 +6,7 @@ import { FileText } from 'lucide-react';
 
 const Documentation = () => {
   useEffect(() => {
-    document.title = 'Documentation | JigJiga University';
+    document.title = 'Documentation | TaTa University';
   }, []);
 
   return (
@@ -21,7 +21,7 @@ const Documentation = () => {
             </div>
             
             <p className="text-gray-600 dark:text-gray-300 mb-8">
-              Comprehensive guides and documentation for JigJiga University resources.
+              Comprehensive guides and documentation for TaTa University resources.
             </p>
             
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">

@@ -10,7 +10,7 @@ const Footer = () => {
             <Link to="/" className="flex items-center gap-2 mb-4">
               <img 
                 src="/lovable-uploads/145a2051-fa4b-4136-9797-fd77c15f5e01.png" 
-                alt="JigJiga University Logo"
+                alt="TaTa University Logo"
                 className="h-12 w-auto" 
               />
             </Link>
@@ -94,7 +94,7 @@ const Footer = () => {
         </div>
         
         <div className="border-t border-gray-200 dark:border-gray-700 mt-12 pt-8 flex flex-col md:flex-row justify-between gap-4">
-          <p className="text-gray-500 dark:text-gray-400 text-sm">© 2025 JIgJiga University. All rights reserved.</p>
+          <p className="text-gray-500 dark:text-gray-400 text-sm">© 2025 TaTa University. All rights reserved.</p>
           <div className="flex flex-wrap gap-4">
             <Link to="/privacy" className="text-gray-500 dark:text-gray-400 hover:text-tata-orange text-sm transition-colors">Privacy Policy</Link>
             <Link to="/terms" className="text-gray-500 dark:text-gray-400 hover:text-tata-orange text-sm transition-colors">Terms of Service</Link>

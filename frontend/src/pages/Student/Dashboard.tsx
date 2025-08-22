@@ -5,7 +5,6 @@ import { Button } from '@/components/ui/button';
 import { useToast } from '@/components/ui/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
 import api from '@/lib/api';
-
 const StudentDashboard = () => {
   const navLinks = [
     { to: '/student/dashboard', icon: <Book size={20} />, label: 'Dashboard' },
@@ -14,6 +13,7 @@ const StudentDashboard = () => {
     { to: '/student/exams', icon: <CheckSquare size={20} />, label: 'Exams' },
     { to: '/student/resources', icon: <Download size={20} />, label: 'Resources' },
   ];
+  
 
   const { toast } = useToast();
   const { user } = useAuth();
@@ -49,7 +49,7 @@ const StudentDashboard = () => {
         } 
       });
       setUpcomingAssignments(assignmentsResponse.data.data.assignments || []);
-      
+    
       // Fetch recent activities
       const activitiesResponse = await api.get('/activities', { 
         params: { userId: user?.id, limit: 10 } 

@@ -33,7 +33,7 @@ const InstructorDashboard = () => {
   ];
 
   useEffect(() => {
-    document.title = 'Instructor Dashboard | JigJiga University';
+    document.title = 'Instructor Dashboard | TaTa University';
   }, []);
 
   const handleCardClick = (path: string) => {

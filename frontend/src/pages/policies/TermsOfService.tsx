@@ -5,7 +5,7 @@ import Footer from '../../components/Footer';
 
 const TermsOfService = () => {
   useEffect(() => {
-    document.title = 'Terms of Service | JigJiga University';
+    document.title = 'Terms of Service | TaTa University';
   }, []);
 
   return (
@@ -21,7 +21,7 @@ const TermsOfService = () => {
               
               <h2>1. Acceptance of Terms</h2>
               <p>
-                By accessing and using the JigJiga University learning platform, you agree to be bound by these 
+                By accessing and using the TaTa University learning platform, you agree to be bound by these 
                 Terms of Service and all applicable laws and regulations.
               </p>
               
@@ -41,7 +41,7 @@ const TermsOfService = () => {
               <h2>4. User Content</h2>
               <p>
                 Users may be able to post content on the platform. You retain ownership of your content, but you 
-                grant JigJiga University a license to use, modify, and display the content for the purpose of 
+                grant TaTa University a license to use, modify, and display the content for the purpose of 
                 providing and improving the platform.
               </p>
               
@@ -60,7 +60,7 @@ const TermsOfService = () => {
               
               <h2>6. Termination</h2>
               <p>
-                JigJiga University reserves the right to suspend or terminate user accounts that violate these 
+                TaTa University reserves the right to suspend or terminate user accounts that violate these 
                 Terms of Service or engage in activities deemed harmful to the platform or other users.
               </p>
               
@@ -71,19 +71,19 @@ const TermsOfService = () => {
               
               <h2>8. Limitation of Liability</h2>
               <p>
-                JigJiga University shall not be liable for any indirect, incidental, special, consequential, or 
+                TaTa University shall not be liable for any indirect, incidental, special, consequential, or 
                 punitive damages resulting from the use of or inability to use the platform.
               </p>
               
               <h2>9. Changes to Terms</h2>
               <p>
-                JigJiga University may update these Terms of Service from time to time. We will notify users of 
+                TaTa University may update these Terms of Service from time to time. We will notify users of 
                 any significant changes by posting the new Terms on this page.
               </p>
               
               <h2>10. Contact Us</h2>
               <p>
-                If you have any questions about these Terms of Service, please contact us at terms@jigjigauniversity.edu.
+                If you have any questions about these Terms of Service, please contact us at terms@tatauniversity.edu.
               </p>
             </div>
           </div>

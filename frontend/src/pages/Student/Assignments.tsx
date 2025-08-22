@@ -25,6 +25,7 @@ const StudentAssignments = () => {
     { to: '/student/resources', icon: <Download size={20} />, label: 'Resources' },
     { to: '/student/results', icon: <BarChart2 size={20} />, label: 'Results' },
     { to: '/student/discussions', icon: <MessageSquare size={20} />, label: 'Discussions' },
+    
   ];
   
   const assignments = [
@@ -146,7 +147,7 @@ const StudentAssignments = () => {
               Graded
             </Button>
           </div>
-          
+
           <div className="relative">
             <Input
               type="search"

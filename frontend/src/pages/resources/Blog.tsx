@@ -6,7 +6,7 @@ import { Book } from 'lucide-react';
 
 const Blog = () => {
   useEffect(() => {
-    document.title = 'Blog | JigJiga University';
+    document.title = 'Blog | TaTa University';
   }, []);
 
   return (
@@ -21,7 +21,7 @@ const Blog = () => {
             </div>
             
             <p className="text-gray-600 dark:text-gray-300 mb-8">
-              Stay updated with the latest news, research, and events from JigJiga University.
+              Stay updated with the latest news, research, and events from TaTa University.
             </p>
             
             <div className="grid gap-8 md:grid-cols-2">

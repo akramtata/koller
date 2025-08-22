@@ -6,7 +6,7 @@ import { Users } from 'lucide-react';
 
 const Community = () => {
   useEffect(() => {
-    document.title = 'Community | JigJiga University';
+    document.title = 'Community | TaTa University';
   }, []);
 
   return (
@@ -21,7 +21,7 @@ const Community = () => {
             </div>
             
             <p className="text-gray-600 dark:text-gray-300 mb-8">
-              Connect with other students, alumni, and faculty members from JigJiga University.
+              Connect with other students, alumni, and faculty members from TaTa University.
             </p>
             
             <div className="grid gap-8 md:grid-cols-2">

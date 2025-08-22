@@ -5,7 +5,7 @@ import Footer from '../../components/Footer';
 
 const CookiePolicy = () => {
   useEffect(() => {
-    document.title = 'Cookie Policy | JigJiga University';
+    document.title = 'Cookie Policy | TaTa University';
   }, []);
 
   return (
@@ -77,7 +77,7 @@ const CookiePolicy = () => {
               
               <h2>7. Contact Us</h2>
               <p>
-                If you have any questions about our Cookie Policy, please contact us at cookies@jigjigauniversity.edu.
+                If you have any questions about our Cookie Policy, please contact us at cookies@tatauniversity.edu.
               </p>
             </div>
           </div>
