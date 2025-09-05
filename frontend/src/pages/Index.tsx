@@ -10,7 +10,7 @@ import StatCard from '../components/StatCard';
 import FaqAccordion from '../components/FaqAccordion';
 import { Button } from "@/components/ui/button";
 import { ArrowRight, BookOpen, Users, Award, Star, Clock, TrendingUp } from "lucide-react";
-import { api } from '../lib/api';
+import api from '../lib/api';
 
 const Index = () => {
   // State for dynamic data
