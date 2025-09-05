@@ -248,7 +248,7 @@ EMAIL_PASS=your-email-password
 
 # Frontend (.env)
 VITE_API_URL=http://localhost:5000/api
-VITE_APP_NAME=TaTa University LMS
+VITE_APP_NAME=TaTa LMS
 ```
 
 ## 🧪 Testing
@@ -311,7 +311,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ---
 
-## 🎉 Why Choose TaTa University LMS?
+## 🎉 Why Choose TaTa LMS?
 
 - **Modern Tech Stack**: Built with the latest technologies for performance and scalability
 - **Comprehensive Features**: Everything you need for modern education delivery
@@ -322,4 +322,4 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 **Ready to transform your educational delivery?** 🚀
 
-Get started today with TaTa University LMS and join the future of online education!
+Get started today with TaTa LMS and join the future of online education!

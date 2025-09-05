@@ -1,6 +1,6 @@
-# 🚀 Deployment Guide - TaTa University LMS
+# 🚀 Deployment Guide - TaTa LMS
 
-This guide will walk you through deploying the TaTa University LMS to various environments, from development to production.
+This guide will walk you through deploying the TaTa LMS to various environments, from development to production.
 
 ## 📋 Prerequisites
 
@@ -83,7 +83,7 @@ UPLOAD_PATH=uploads/
 **Frontend (`frontend/.env`)**
 ```bash
 VITE_API_URL=http://localhost:5000/api
-VITE_APP_NAME=TaTa University LMS
+VITE_APP_NAME=TaTa LMS
 VITE_APP_VERSION=1.0.0
 ```
 
@@ -169,7 +169,7 @@ RATE_LIMIT_MAX_REQUESTS=100
 **Frontend (build-time environment)**
 ```bash
 VITE_API_URL=https://yourdomain.com/api
-VITE_APP_NAME=TaTa University LMS
+VITE_APP_NAME=TaTa LMS
 VITE_APP_VERSION=1.0.0
 ```
 
@@ -678,4 +678,4 @@ For deployment issues:
 
 **Happy Deploying! 🚀**
 
-Your TaTa University LMS is now ready to transform education delivery!
+Your TaTa LMS is now ready to transform education delivery!

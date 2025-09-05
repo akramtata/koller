@@ -1,7 +1,7 @@
-# 🚀 TaTa University LMS - Production Deployment Guide
+# 🚀 TaTa LMS - Production Deployment Guide
 
 ## Overview
-This guide will help you deploy TaTa University LMS to production with all the necessary configurations for a scalable, secure, and reliable SaaS platform.
+This guide will help you deploy TaTa LMS to production with all the necessary configurations for a scalable, secure, and reliable SaaS platform.
 
 ## 🏗️ Architecture
 
@@ -361,6 +361,6 @@ docker-compose exec mongodb mongo --eval "db.setProfilingLevel(2)"
 
 ---
 
-**🎓 Happy Teaching with TaTa University LMS!**
+**🎓 Happy Teaching with TaTa LMS!**
 
 For more information, visit our [documentation](https://docs.tata-university-lms.com) or [contact support](mailto:support@tata-university-lms.com).

@@ -370,7 +370,7 @@ const Pricing: React.FC = () => {
             Ready to transform your institution?
           </h2>
           <p className="text-xl text-blue-100 mb-8">
-            Join thousands of institutions already using TaTa University LMS
+            Join thousands of institutions already using TaTa LMS
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <button className="bg-white text-blue-600 px-8 py-3 rounded-lg font-semibold hover:bg-gray-100 transition-colors">

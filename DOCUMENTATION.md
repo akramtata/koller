@@ -1,8 +1,8 @@
-# 📚 TaTa University LMS - Complete Documentation
+# 📚 TaTa LMS - Complete Documentation
 
 ## 🎯 Overview
 
-TaTa University LMS is a comprehensive, modern Learning Management System designed as a SaaS platform for educational institutions. It provides all the tools needed to create, manage, and deliver exceptional learning experiences.
+TaTa LMS is a comprehensive, modern Learning Management System designed as a SaaS platform for educational institutions. It provides all the tools needed to create, manage, and deliver exceptional learning experiences.
 
 ## 🏗️ System Architecture
 
@@ -369,7 +369,7 @@ REDIS_URL=redis://localhost:6379
 #### Frontend (.env)
 ```env
 VITE_API_URL=http://localhost:5000/api
-VITE_APP_NAME=TaTa University LMS
+VITE_APP_NAME=TaTa LMS
 VITE_STRIPE_PUBLISHABLE_KEY=pk_test_your_stripe_publishable_key
 ```
 
@@ -566,6 +566,6 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ---
 
-**🎓 Happy Learning with TaTa University LMS!**
+**🎓 Happy Learning with TaTa LMS!**
 
 For more information, visit our [website](https://tata-university-lms.com) or [contact us](mailto:info@tata-university-lms.com).

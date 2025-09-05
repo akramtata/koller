@@ -16,7 +16,7 @@ router.use('/support', supportRoutes);
 router.get('/health', (req, res) => {
   res.status(200).json({
     status: 'success',
-    message: 'TaTa University LMS API is running',
+    message: 'TaTa LMS API is running',
     timestamp: new Date().toISOString()
   });
 });

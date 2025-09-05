@@ -1,8 +1,8 @@
-# 🧪 TaTa University LMS - Beta Testing Guide
+# 🧪 TaTa LMS - Beta Testing Guide
 
 ## 🎯 Beta Testing Overview
 
-Welcome to the TaTa University LMS Beta Testing Program! This guide will help you test our platform and provide valuable feedback.
+Welcome to the TaTa LMS Beta Testing Program! This guide will help you test our platform and provide valuable feedback.
 
 ## 🚀 Getting Started
 
@@ -244,7 +244,7 @@ Welcome to the TaTa University LMS Beta Testing Program! This guide will help yo
 - **Free Subscription** - 6 months free after launch
 - **Exclusive Content** - Access to beta-only features
 - **Recognition** - Featured in release notes
-- **Swag** - TaTa University LMS merchandise
+- **Swag** - TaTa LMS merchandise
 
 ## 📞 Support During Testing
 

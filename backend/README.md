@@ -1,4 +1,4 @@
-# TaTa University LMS Backend
+# TaTa LMS Backend
 
 This is the backend system for the TaTa University Learning Management System (LMS). It provides a robust API for managing courses, assignments, resources, and user interactions.
 

@@ -192,7 +192,7 @@ const sendTicketResolutionEmail = async (ticket) => {
         <p><strong>Ticket ID:</strong> ${ticket._id}</p>
         <p><strong>Subject:</strong> ${ticket.subject}</p>
         <p><strong>Status:</strong> ${ticket.status}</p>
-        <p>Thank you for using TaTa University LMS!</p>
+        <p>Thank you for using TaTa LMS!</p>
       `
     };
 

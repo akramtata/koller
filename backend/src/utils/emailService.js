@@ -34,7 +34,7 @@ const loadTemplate = async (templateName) => {
 // Email templates
 const templates = {
   welcome: {
-    subject: 'Welcome to TaTa University LMS',
+    subject: 'Welcome to TaTa LMS',
     template: 'welcome'
   },
   courseEnrollment: {
@@ -77,7 +77,7 @@ emailQueue.process(async (job) => {
     const html = compiledTemplate(data);
 
     const mailOptions = {
-      from: `"TaTa University LMS" <${process.env.EMAIL_FROM}>`,
+      from: `"TaTa LMS" <${process.env.EMAIL_FROM}>`,
       to,
       subject: templateConfig.subject,
       html,
@@ -126,7 +126,7 @@ const sendEmail = async (options) => {
     const html = compiledTemplate(data);
 
     const mailOptions = {
-      from: `"TaTa University LMS" <${process.env.EMAIL_FROM}>`,
+      from: `"TaTa LMS" <${process.env.EMAIL_FROM}>`,
       to,
       subject: templateConfig.subject,
       html,
