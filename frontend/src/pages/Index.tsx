@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { useState, useEffect } from 'react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import FeatureCard from '../components/FeatureCard';
@@ -8,9 +9,17 @@ import PartnerLogos from '../components/PartnerLogos';
 import StatCard from '../components/StatCard';
 import FaqAccordion from '../components/FaqAccordion';
 import { Button } from "@/components/ui/button";
-import { ArrowRight, BookOpen, Users, Award } from "lucide-react";
+import { ArrowRight, BookOpen, Users, Award, Star, Clock, TrendingUp } from "lucide-react";
+import { api } from '../lib/api';
 
 const Index = () => {
+  // State for dynamic data
+  const [stats, setStats] = useState([]);
+  const [featuredCourses, setFeaturedCourses] = useState([]);
+  const [testimonials, setTestimonials] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  // Static features data
   const features = [
     {
       title: 'Interactive Learning',
@@ -57,75 +66,16 @@ const Index = () => {
       ),
     },
   ];
-    
-  const featuredCourses = [
-    {
-      id: '1',
-      title: 'Web Development Fundamentals',
-      instructor: 'John Smith',
-      level: 'Beginner',
-      duration: '12 hours',
-      category: 'Development',
-      image: 'https://images.unsplash.com/photo-1488590528505-98d2b5aba04b?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1170&q=80',
-    },
-    {
-      id: '2',
-      title: 'UX/UI Design Masterclass',
-      instructor: 'Sarah Johnson',
-      level: 'Intermediate',
-      duration: '10 hours',
-      category: 'Design',
-      image: 'https://images.unsplash.com/photo-1581092226825-a6a2a5aee158?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1170&q=80',
-    },
-    {
-      id: '3',
-      title: 'Data Science & Machine Learning',
-      instructor: 'Michael Brown',
-      level: 'Advanced',
-      duration: '18 hours',
-      category: 'Data Science',
-      image: 'https://images.unsplash.com/photo-1487058792275-0ad4aaf24ca7?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1170&q=80',
-    },
-  ];
 
-  const testimonials = [
-    {
-      name: 'Emma Wilson',
-      role: 'Frontend Developer',
-      company: 'TechCorp',
-      image: 'https://randomuser.me/api/portraits/women/1.jpg',
-              content: 'TaTa University has completely transformed my learning journey. The interactive courses and progress tracking features have helped me stay motivated and achieve my goals faster.',
-    },
-    {
-      name: 'David Chen',
-      role: 'UI/UX Designer',
-      company: 'DesignHub',
-      image: 'https://randomuser.me/api/portraits/men/2.jpg',
-              content: 'As a designer, I found TaTa University\'s courses to be incredibly well-structured and comprehensive. The platform\'s interface is also a joy to use with its clean design.',
-    },
-    {
-      name: 'Sophia Rodriguez',
-      role: 'Data Analyst',
-      company: 'DataInsights',
-      image: 'https://randomuser.me/api/portraits/women/3.jpg',
-              content: 'The data science courses on TaTa University are top-notch. The instructors are experts in their field and the community support is phenomenal.',
-    },
-  ];
-
-  const stats = [
-    { label: 'Active Students', value: '10,000+', icon: <Users className="w-6 h-6 text-tata-orange" /> },
-    { label: 'Courses Available', value: '250+', icon: <BookOpen className="w-6 h-6 text-tata-purple" /> },
-    { label: 'Certifications Awarded', value: '5,000+', icon: <Award className="w-6 h-6 text-tata-blue" /> },
-  ];
-
+  // Static FAQs
   const faqs = [
     {
-              question: 'How do I get started with TaTa University?',
+      question: 'How do I get started with TaTa LMS?',
       answer: 'Simply sign up for an account, choose your interests, and start exploring our curated courses. Our personalized dashboard will help you track your progress and recommend relevant learning materials.',
     },
     {
       question: 'Can I access courses on mobile devices?',
-              answer: 'Yes! TaTa University is fully responsive and works on all devices. You can learn on your computer, tablet, or smartphone, making it convenient to continue your education wherever you are.',
+      answer: 'Yes! TaTa LMS is fully responsive and works on all devices. You can learn on your computer, tablet, or smartphone, making it convenient to continue your education wherever you are.',
     },
     {
       question: 'Are there any free courses available?',
@@ -137,70 +87,172 @@ const Index = () => {
     },
   ];
 
+  // Load dynamic data
+  useEffect(() => {
+    const loadData = async () => {
+      try {
+        setLoading(true);
+        
+        // Load stats
+        const statsResponse = await api.get('/analytics/stats');
+        setStats(statsResponse.data || [
+          { label: 'Active Students', value: '10,000+', icon: <Users className="w-6 h-6 text-tata-orange" /> },
+          { label: 'Courses Available', value: '250+', icon: <BookOpen className="w-6 h-6 text-tata-purple" /> },
+          { label: 'Certifications Awarded', value: '5,000+', icon: <Award className="w-6 h-6 text-tata-blue" /> },
+        ]);
+
+        // Load featured courses
+        const coursesResponse = await api.get('/courses?featured=true&limit=3');
+        setFeaturedCourses(coursesResponse.data || []);
+
+        // Load testimonials
+        const testimonialsResponse = await api.get('/testimonials');
+        setTestimonials(testimonialsResponse.data || []);
+
+      } catch (error) {
+        console.error('Error loading data:', error);
+        // Fallback to static data
+        setStats([
+          { label: 'Active Students', value: '10,000+', icon: <Users className="w-6 h-6 text-tata-orange" /> },
+          { label: 'Courses Available', value: '250+', icon: <BookOpen className="w-6 h-6 text-tata-purple" /> },
+          { label: 'Certifications Awarded', value: '5,000+', icon: <Award className="w-6 h-6 text-tata-blue" /> },
+        ]);
+        setFeaturedCourses([]);
+        setTestimonials([]);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadData();
+  }, []);
+
   return (
     <div className="min-h-screen flex flex-col">
       <Navbar />
       
       {/* Hero Section */}
-      <section className="pt-32 pb-20 bg-gradient-to-b from-white to-tata-soft-gray">
-        <div className="container mx-auto px-4">
+      <section className="pt-32 pb-20 bg-gradient-to-br from-indigo-50 via-white to-purple-50 relative overflow-hidden">
+        {/* Background decorations */}
+        <div className="absolute inset-0 bg-gradient-to-r from-blue-600/5 to-purple-600/5"></div>
+        <div className="absolute top-20 left-10 w-72 h-72 bg-gradient-to-r from-blue-400/20 to-purple-400/20 rounded-full blur-3xl"></div>
+        <div className="absolute bottom-20 right-10 w-96 h-96 bg-gradient-to-r from-orange-400/20 to-pink-400/20 rounded-full blur-3xl"></div>
+        
+        <div className="container mx-auto px-4 relative z-10">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
             <div className="animate-fade-in">
-              <h1 className="font-poppins font-bold text-4xl md:text-5xl lg:text-6xl mb-6">
-                Track Your <span className="text-tata-orange">Learning Progress</span>
+              <div className="inline-flex items-center px-4 py-2 rounded-full bg-gradient-to-r from-blue-100 to-purple-100 text-blue-700 text-sm font-medium mb-6">
+                <Star className="w-4 h-4 mr-2" />
+                #1 Learning Platform in 2024
+              </div>
+              
+              <h1 className="font-poppins font-bold text-4xl md:text-5xl lg:text-6xl mb-6 leading-tight">
+                Transform Your <span className="bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">Learning Journey</span>
               </h1>
-              <p className="text-lg text-gray-600 mb-8">
-                Stay on top of your courses, quizzes, and rankings with real-time insights and interactive learning tools.
+              
+              <p className="text-xl text-gray-600 mb-8 leading-relaxed">
+                Join thousands of students mastering new skills with our interactive courses, 
+                expert instructors, and cutting-edge learning technology.
               </p>
-              <div className="flex flex-wrap gap-4">
-                <Link to="/signup" className="btn btn-primary btn-lg">
-                  Get Started
+              
+              <div className="flex flex-wrap gap-4 mb-8">
+                <Link to="/signup" className="btn bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white btn-lg px-8 py-4 rounded-xl font-semibold shadow-lg hover:shadow-xl transition-all duration-300">
+                  Start Learning Free
                 </Link>
-                <Link to="/courses" className="btn btn-secondary btn-lg">
-                  Learn More
+                <Link to="/courses" className="btn btn-outline btn-lg px-8 py-4 rounded-xl font-semibold border-2 hover:bg-gray-50 transition-all duration-300">
+                  Explore Courses
                 </Link>
               </div>
-              <div className="mt-8 flex items-center gap-2">
-                <div className="flex -space-x-2">
-                  {[1, 2, 3, 4].map((i) => (
-                    <img 
-                      key={i}
-                      src={`https://randomuser.me/api/portraits/${i % 2 === 0 ? 'women' : 'men'}/${i}.jpg`}
-                      alt="User"
-                      className="w-8 h-8 rounded-full border-2 border-white"
-                    />
-                  ))}
+              
+              <div className="flex items-center gap-6">
+                <div className="flex items-center gap-2">
+                  <div className="flex -space-x-2">
+                    {[1, 2, 3, 4, 5].map((i) => (
+                      <img 
+                        key={i}
+                        src={`https://randomuser.me/api/portraits/${i % 2 === 0 ? 'women' : 'men'}/${i}.jpg`}
+                        alt="User"
+                        className="w-10 h-10 rounded-full border-3 border-white shadow-md"
+                      />
+                    ))}
+                  </div>
+                  <div className="flex items-center">
+                    <Star className="w-4 h-4 text-yellow-400 fill-current" />
+                    <Star className="w-4 h-4 text-yellow-400 fill-current" />
+                    <Star className="w-4 h-4 text-yellow-400 fill-current" />
+                    <Star className="w-4 h-4 text-yellow-400 fill-current" />
+                    <Star className="w-4 h-4 text-yellow-400 fill-current" />
+                  </div>
                 </div>
-                <p className="text-gray-600 text-sm">
-                  <span className="text-tata-dark font-medium">10K+</span> students already enrolled
-                </p>
+                <div>
+                  <p className="text-gray-600 text-sm">
+                    <span className="text-gray-900 font-semibold">50,000+</span> students learning
+                  </p>
+                  <p className="text-gray-500 text-xs">4.9/5 average rating</p>
+                </div>
               </div>
             </div>
             
             <div className="relative animate-fade-in">
-              <div className="absolute -top-5 -right-5 w-24 h-24 bg-tata-orange/10 rounded-full"></div>
-              <div className="absolute -bottom-5 -left-5 w-32 h-32 bg-tata-purple/10 rounded-full"></div>
-              <img 
-                src="https://images.unsplash.com/photo-1488590528505-98d2b5aba04b?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1170&q=80" 
-                alt="Learning Platform"
-                className="rounded-xl shadow-lg relative z-10 w-full h-auto"
-              />
+              {/* Floating cards */}
+              <div className="absolute -top-8 -right-8 bg-white rounded-2xl p-6 shadow-xl z-20">
+                <div className="flex items-center gap-3">
+                  <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
+                    <TrendingUp className="w-6 h-6 text-green-600" />
+                  </div>
+                  <div>
+                    <p className="text-sm text-gray-600">Progress</p>
+                    <p className="text-lg font-bold text-gray-900">85% Complete</p>
+                  </div>
+                </div>
+              </div>
+              
+              <div className="absolute -bottom-8 -left-8 bg-white rounded-2xl p-6 shadow-xl z-20">
+                <div className="flex items-center gap-3">
+                  <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
+                    <Clock className="w-6 h-6 text-blue-600" />
+                  </div>
+                  <div>
+                    <p className="text-sm text-gray-600">Study Time</p>
+                    <p className="text-lg font-bold text-gray-900">2h 30m</p>
+                  </div>
+                </div>
+              </div>
+              
+              <div className="relative">
+                <div className="absolute inset-0 bg-gradient-to-r from-blue-400 to-purple-400 rounded-2xl transform rotate-3"></div>
+                <img 
+                  src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1170&q=80" 
+                  alt="Learning Platform"
+                  className="rounded-2xl shadow-2xl relative z-10 w-full h-auto"
+                />
+              </div>
             </div>
           </div>
         </div>
       </section>
       
       {/* Stats Section */}
-      <section className="py-14 bg-white">
+      <section className="py-20 bg-gradient-to-r from-gray-50 to-blue-50">
         <div className="container mx-auto px-4">
+          <div className="text-center mb-12">
+            <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
+              Trusted by Thousands Worldwide
+            </h2>
+            <p className="text-lg text-gray-600 max-w-2xl mx-auto">
+              Join our growing community of learners and educators making a difference
+            </p>
+          </div>
+          
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             {stats.map((stat, index) => (
-              <StatCard 
-                key={index}
-                label={stat.label}
-                value={stat.value}
-                icon={stat.icon}
-              />
+              <div key={index} className="bg-white rounded-2xl p-8 shadow-lg hover:shadow-xl transition-all duration-300 text-center group">
+                <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-gradient-to-r from-blue-100 to-purple-100 mb-6 group-hover:scale-110 transition-transform duration-300">
+                  {stat.icon}
+                </div>
+                <h3 className="text-4xl font-bold text-gray-900 mb-2">{stat.value}</h3>
+                <p className="text-gray-600 font-medium">{stat.label}</p>
+              </div>
             ))}
           </div>
         </div>
@@ -210,21 +262,32 @@ const Index = () => {
       <PartnerLogos />
       
       {/* Features Section */}
-      <section className="py-20">
+      <section className="py-20 bg-white">
         <div className="container mx-auto px-4">
-          <div className="text-center max-w-2xl mx-auto mb-16">
-            <h2 className="font-poppins font-bold text-3xl md:text-4xl mb-4">Smart Features for Better Learning</h2>
-            <p className="text-gray-600">For a better learning experience</p>
+          <div className="text-center max-w-3xl mx-auto mb-16">
+            <h2 className="font-poppins font-bold text-3xl md:text-4xl mb-6">
+              Powerful Features for <span className="bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">Modern Learning</span>
+            </h2>
+            <p className="text-lg text-gray-600 leading-relaxed">
+              Everything you need to create, manage, and deliver exceptional learning experiences
+            </p>
           </div>
           
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
             {features.map((feature, index) => (
-              <FeatureCard
-                key={index}
-                title={feature.title}
-                description={feature.description}
-                icon={feature.icon}
-              />
+              <div key={index} className="group">
+                <div className="bg-gradient-to-br from-white to-gray-50 rounded-2xl p-8 shadow-lg hover:shadow-2xl transition-all duration-300 border border-gray-100 group-hover:border-blue-200 group-hover:-translate-y-2">
+                  <div className="inline-flex items-center justify-center w-14 h-14 rounded-xl bg-gradient-to-r from-blue-100 to-purple-100 text-blue-600 mb-6 group-hover:scale-110 transition-transform duration-300">
+                    {feature.icon}
+                  </div>
+                  <h3 className="text-xl font-bold text-gray-900 mb-4 group-hover:text-blue-600 transition-colors duration-300">
+                    {feature.title}
+                  </h3>
+                  <p className="text-gray-600 leading-relaxed">
+                    {feature.description}
+                  </p>
+                </div>
+              </div>
             ))}
           </div>
         </div>
@@ -257,52 +320,125 @@ const Index = () => {
       </section>
       
       {/* Courses Section */}
-      <section className="py-20 bg-tata-soft-gray">
+      <section className="py-20 bg-gradient-to-br from-gray-50 to-blue-50">
         <div className="container mx-auto px-4">
-          <div className="flex justify-between items-center mb-12">
-            <h2 className="font-poppins font-bold text-3xl">Featured Courses</h2>
-            <Link 
-              to="/courses" 
-              className="text-tata-orange hover:text-tata-orange/80 font-medium transition-colors flex items-center gap-2"
-            >
-              View All <ArrowRight className="w-4 h-4" />
-            </Link>
+          <div className="text-center mb-16">
+            <h2 className="font-poppins font-bold text-3xl md:text-4xl mb-6">
+              Featured <span className="bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">Courses</span>
+            </h2>
+            <p className="text-lg text-gray-600 max-w-2xl mx-auto">
+              Discover our most popular courses taught by industry experts
+            </p>
           </div>
           
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {featuredCourses.map((course) => (
-              <CourseCard key={course.id} {...course} />
-            ))}
-          </div>
+          {loading ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+              {[1, 2, 3].map((i) => (
+                <div key={i} className="bg-white rounded-2xl p-6 shadow-lg animate-pulse">
+                  <div className="w-full h-48 bg-gray-200 rounded-xl mb-4"></div>
+                  <div className="h-6 bg-gray-200 rounded mb-2"></div>
+                  <div className="h-4 bg-gray-200 rounded mb-4"></div>
+                  <div className="h-4 bg-gray-200 rounded w-2/3"></div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+              {featuredCourses.length > 0 ? (
+                featuredCourses.map((course) => (
+                  <CourseCard key={course.id} {...course} />
+                ))
+              ) : (
+                <div className="col-span-full text-center py-12">
+                  <div className="w-24 h-24 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <BookOpen className="w-12 h-12 text-gray-400" />
+                  </div>
+                  <h3 className="text-xl font-semibold text-gray-900 mb-2">No courses available</h3>
+                  <p className="text-gray-600">Check back soon for new courses!</p>
+                </div>
+              )}
+            </div>
+          )}
           
           <div className="mt-12 text-center">
-            <Button asChild variant="outline" size="lg" className="bg-white">
-              <Link to="/courses">Explore All Courses</Link>
+            <Button asChild size="lg" className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white px-8 py-4 rounded-xl font-semibold shadow-lg hover:shadow-xl transition-all duration-300">
+              <Link to="/courses" className="flex items-center gap-2">
+                Explore All Courses <ArrowRight className="w-5 h-5" />
+              </Link>
             </Button>
           </div>
         </div>
       </section>
       
       {/* Testimonials Section */}
-      <section className="py-20">
+      <section className="py-20 bg-white">
         <div className="container mx-auto px-4">
-          <div className="text-center max-w-2xl mx-auto mb-16">
-            <h2 className="font-poppins font-bold text-3xl md:text-4xl mb-4">What Our Students Say</h2>
-            <p className="text-gray-600">Discover how TaTa University has helped thousands of students achieve their learning goals</p>
+          <div className="text-center max-w-3xl mx-auto mb-16">
+            <h2 className="font-poppins font-bold text-3xl md:text-4xl mb-6">
+              What Our <span className="bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">Students Say</span>
+            </h2>
+            <p className="text-lg text-gray-600 leading-relaxed">
+              Discover how TaTa LMS has helped thousands of students achieve their learning goals
+            </p>
           </div>
           
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {testimonials.map((testimonial, index) => (
-              <TestimonialCard
-                key={index}
-                name={testimonial.name}
-                role={testimonial.role}
-                company={testimonial.company}
-                image={testimonial.image}
-                content={testimonial.content}
-              />
-            ))}
-          </div>
+          {loading ? (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+              {[1, 2, 3].map((i) => (
+                <div key={i} className="bg-gray-50 rounded-2xl p-8 animate-pulse">
+                  <div className="flex items-center mb-4">
+                    <div className="w-12 h-12 bg-gray-200 rounded-full mr-4"></div>
+                    <div>
+                      <div className="h-4 bg-gray-200 rounded mb-2"></div>
+                      <div className="h-3 bg-gray-200 rounded w-2/3"></div>
+                    </div>
+                  </div>
+                  <div className="space-y-2">
+                    <div className="h-4 bg-gray-200 rounded"></div>
+                    <div className="h-4 bg-gray-200 rounded"></div>
+                    <div className="h-4 bg-gray-200 rounded w-3/4"></div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+              {testimonials.length > 0 ? (
+                testimonials.map((testimonial, index) => (
+                  <div key={index} className="bg-gradient-to-br from-white to-gray-50 rounded-2xl p-8 shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-100">
+                    <div className="flex items-center mb-6">
+                      <img 
+                        src={testimonial.image} 
+                        alt={testimonial.name}
+                        className="w-12 h-12 rounded-full mr-4 object-cover"
+                      />
+                      <div>
+                        <h4 className="font-semibold text-gray-900">{testimonial.name}</h4>
+                        <p className="text-sm text-gray-600">{testimonial.role}</p>
+                        <p className="text-xs text-blue-600">{testimonial.company}</p>
+                      </div>
+                    </div>
+                    <div className="flex items-center mb-4">
+                      {[1, 2, 3, 4, 5].map((star) => (
+                        <Star key={star} className="w-4 h-4 text-yellow-400 fill-current" />
+                      ))}
+                    </div>
+                    <p className="text-gray-600 leading-relaxed italic">
+                      "{testimonial.content}"
+                    </p>
+                  </div>
+                ))
+              ) : (
+                <div className="col-span-full text-center py-12">
+                  <div className="w-24 h-24 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <Users className="w-12 h-12 text-gray-400" />
+                  </div>
+                  <h3 className="text-xl font-semibold text-gray-900 mb-2">No testimonials yet</h3>
+                  <p className="text-gray-600">Be the first to share your experience!</p>
+                </div>
+              )}
+            </div>
+          )}
         </div>
       </section>
       
@@ -321,21 +457,62 @@ const Index = () => {
       </section>
       
       {/* CTA Section */}
-      <section className="py-20 bg-gradient-to-r from-tata-orange/90 to-tata-blue/90 text-white">
-        <div className="container mx-auto px-4">
-          <div className="text-center max-w-3xl mx-auto">
-            <h2 className="font-poppins font-bold text-3xl md:text-4xl mb-6">
-              Experience Learning Like Never Before
+      <section className="py-20 bg-gradient-to-r from-blue-600 via-purple-600 to-indigo-600 text-white relative overflow-hidden">
+        {/* Background decorations */}
+        <div className="absolute inset-0 bg-gradient-to-r from-blue-600/90 to-purple-600/90"></div>
+        <div className="absolute top-0 left-0 w-full h-full">
+          <div className="absolute top-10 left-10 w-32 h-32 bg-white/10 rounded-full blur-2xl"></div>
+          <div className="absolute bottom-10 right-10 w-48 h-48 bg-white/10 rounded-full blur-2xl"></div>
+          <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-white/5 rounded-full blur-3xl"></div>
+        </div>
+        
+        <div className="container mx-auto px-4 relative z-10">
+          <div className="text-center max-w-4xl mx-auto">
+            <h2 className="font-poppins font-bold text-4xl md:text-5xl lg:text-6xl mb-8 leading-tight">
+              Ready to Transform Your <span className="text-yellow-300">Learning Journey?</span>
             </h2>
-            <p className="text-lg mb-8">
-              Stay motivated, track your progress, and connect with a community—all in one seamless platform.
+            <p className="text-xl md:text-2xl mb-12 leading-relaxed text-blue-100">
+              Join thousands of students who are already mastering new skills and achieving their goals with TaTa LMS
             </p>
-            <Link 
-              to="/signup" 
-              className="btn bg-white hover:bg-gray-100 text-tata-orange btn-lg"
-            >
-              Join TaTa University Today
-            </Link>
+            
+            <div className="flex flex-col sm:flex-row gap-6 justify-center items-center mb-12">
+              <Link 
+                to="/signup" 
+                className="bg-white hover:bg-gray-100 text-blue-600 font-bold text-lg px-10 py-4 rounded-2xl shadow-2xl hover:shadow-3xl transition-all duration-300 transform hover:scale-105"
+              >
+                Start Learning Free
+              </Link>
+              <Link 
+                to="/courses" 
+                className="border-2 border-white text-white hover:bg-white hover:text-blue-600 font-bold text-lg px-10 py-4 rounded-2xl transition-all duration-300 transform hover:scale-105"
+              >
+                Explore Courses
+              </Link>
+            </div>
+            
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
+              <div className="flex flex-col items-center">
+                <div className="w-16 h-16 bg-white/20 rounded-full flex items-center justify-center mb-4">
+                  <Users className="w-8 h-8" />
+                </div>
+                <h3 className="text-2xl font-bold mb-2">50,000+</h3>
+                <p className="text-blue-100">Active Students</p>
+              </div>
+              <div className="flex flex-col items-center">
+                <div className="w-16 h-16 bg-white/20 rounded-full flex items-center justify-center mb-4">
+                  <BookOpen className="w-8 h-8" />
+                </div>
+                <h3 className="text-2xl font-bold mb-2">500+</h3>
+                <p className="text-blue-100">Courses Available</p>
+              </div>
+              <div className="flex flex-col items-center">
+                <div className="w-16 h-16 bg-white/20 rounded-full flex items-center justify-center mb-4">
+                  <Award className="w-8 h-8" />
+                </div>
+                <h3 className="text-2xl font-bold mb-2">25,000+</h3>
+                <p className="text-blue-100">Certificates Awarded</p>
+              </div>
+            </div>
           </div>
         </div>
       </section>
