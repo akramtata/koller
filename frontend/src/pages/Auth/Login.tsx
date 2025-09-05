@@ -11,6 +11,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Input } from '@/components/ui/input';
 import { Loader2, Eye, EyeOff, Github, Apple, Mail } from "lucide-react";
 import { toast } from '@/components/ui/sonner';
+import { oauthService } from '../../lib/services/oauth';
 
 // Form schema
 const formSchema = z.object({
@@ -53,10 +54,20 @@ const Login = () => {
   const handleSocialLogin = async (provider: 'google' | 'github' | 'apple') => {
     setIsSocialLoading(true);
     try {
-      // TODO: Implement social login
-      toast.info(`${provider} login coming soon!`);
+      switch (provider) {
+        case 'google':
+          await oauthService.loginWithGoogle();
+          break;
+        case 'github':
+          await oauthService.loginWithGitHub();
+          break;
+        case 'apple':
+          await oauthService.loginWithApple();
+          break;
+      }
     } catch (error) {
-      toast.error(`${provider} login failed`);
+      console.error(`${provider} login error:`, error);
+      toast.error(`${provider} login failed. Please try again.`);
     } finally {
       setIsSocialLoading(false);
     }
