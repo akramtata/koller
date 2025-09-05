@@ -46,7 +46,7 @@ router.patch('/update-password',
     currentPassword: 'required|string',
     newPassword: 'required|string|min:8'
   }),
-  authController.updatePassword
+  authController.changePassword
 );
 
 // Add this route to get the current user

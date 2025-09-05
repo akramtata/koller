@@ -10,7 +10,6 @@ const subscriptionPlanSchema = new mongoose.Schema({
   slug: {
     type: String,
     required: [true, 'Plan slug is required'],
-    unique: true,
     lowercase: true,
     trim: true,
     match: [/^[a-z0-9-]+$/, 'Slug can only contain lowercase letters, numbers, and hyphens']

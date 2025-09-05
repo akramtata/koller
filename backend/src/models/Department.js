@@ -5,13 +5,11 @@ const departmentSchema = new mongoose.Schema({
     type: String,
     required: [true, 'Department name is required'],
     trim: true,
-    maxlength: [100, 'Department name cannot exceed 100 characters'],
-    unique: true
+    maxlength: [100, 'Department name cannot exceed 100 characters']
   },
   code: {
     type: String,
     required: [true, 'Department code is required'],
-    unique: true,
     uppercase: true,
     trim: true,
     match: [/^[A-Z]{2,6}$/, 'Department code must be 2-6 uppercase letters']

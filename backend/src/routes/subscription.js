@@ -6,11 +6,11 @@ const { validateRequired } = require('../middleware/auth');
 
 const router = express.Router();
 
-// Apply authentication middleware to all routes
-router.use(protect);
-
 // Get all available subscription plans (public)
 router.get('/plans', subscriptionController.getSubscriptionPlans);
+
+// Apply authentication middleware to all other routes
+router.use(protect);
 
 // Get organization's current subscription
 router.get(

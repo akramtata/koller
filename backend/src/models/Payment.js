@@ -90,7 +90,6 @@ const paymentSchema = new mongoose.Schema({
   metadata: {
     invoiceNumber: {
       type: String,
-      unique: true,
       required: [true, 'Invoice number is required']
     },
     description: String,

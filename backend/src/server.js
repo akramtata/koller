@@ -1,3 +1,6 @@
+// Load environment variables
+require('dotenv').config({ path: './config.env' });
+
 const express = require('express');
 const cors = require('cors');
 const http = require('http');

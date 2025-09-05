@@ -1,9 +1,9 @@
 const mongoose = require('mongoose');
+require('dotenv').config({ path: './config.env' });
+
+// Import models
 const Organization = require('../models/Organization');
 const SubscriptionPlan = require('../models/SubscriptionPlan');
-const User = require('../models/User');
-const Department = require('../models/Department');
-const Course = require('../models/Course');
 const Analytics = require('../models/Analytics');
 
 const seedSubscriptionPlans = async () => {
@@ -39,10 +39,7 @@ const seedSubscriptionPlans = async () => {
         { name: 'Student Management', description: 'Manage up to 100 students', enabled: true, category: 'core' },
         { name: 'Course Creation', description: 'Create up to 10 courses', enabled: true, category: 'core' },
         { name: 'Basic Analytics', description: 'Simple reporting and insights', enabled: true, category: 'core' },
-        { name: 'Email Support', description: 'Email support during business hours', enabled: true, category: 'core' },
-        { name: 'Mobile App', description: 'Access via mobile application', enabled: true, category: 'core' },
-        { name: 'Standard Integrations', description: 'Basic third-party integrations', enabled: true, category: 'core' },
-        { name: 'File Storage', description: '5GB storage for course materials', enabled: true, category: 'core' }
+        { name: 'Email Support', description: 'Email support during business hours', enabled: true, category: 'core' }
       ],
       restrictions: {
         maxFileSize: 10,
@@ -67,7 +64,7 @@ const seedSubscriptionPlans = async () => {
       description: 'Ideal for growing educational institutions',
       type: 'professional',
       isActive: true,
-      isPopular: false,
+      isPopular: true,
       pricing: {
         monthly: 79,
         annual: 59,
@@ -90,134 +87,114 @@ const seedSubscriptionPlans = async () => {
         { name: 'Advanced Analytics', description: 'Comprehensive reporting and insights', enabled: true, category: 'advanced' },
         { name: 'Priority Support', description: 'Faster response times', enabled: true, category: 'advanced' },
         { name: 'White-label Options', description: 'Custom branding capabilities', enabled: true, category: 'advanced' },
-        { name: 'Advanced Integrations', description: 'Extended third-party integrations', enabled: true, category: 'advanced' },
-        { name: 'API Access', description: 'REST API for custom development', enabled: true, category: 'advanced' },
-        { name: 'Custom Reporting', description: 'Build custom reports and dashboards', enabled: true, category: 'advanced' },
-        { name: 'Advanced Security', description: 'Enhanced security features', enabled: true, category: 'advanced' },
-        { name: 'Bulk Operations', description: 'Manage multiple items at once', enabled: true, category: 'advanced' },
-        { name: 'Advanced Assessment', description: 'Sophisticated testing and evaluation tools', enabled: true, category: 'advanced' }
+        { name: 'API Access', description: 'REST API for custom development', enabled: true, category: 'advanced' }
       ],
       restrictions: {
         maxFileSize: 25,
-        allowedFileTypes: ['pdf', 'doc', 'docx', 'txt', 'rtf', 'jpg', 'jpeg', 'png', 'gif', 'mp4', 'avi', 'mov', 'mp3', 'wav', 'zip'],
+        allowedFileTypes: ['pdf', 'doc', 'docx', 'txt', 'jpg', 'jpeg', 'png', 'mp4', 'mp3', 'zip', 'rar'],
         maxCourseDuration: 100,
         maxAssignmentSize: 50
       },
-      support: {
-        level: 'priority',
-        responseTime: '12h',
-        channels: ['email', 'chat'],
-        hours: 'extended-hours'
-      },
-      metadata: {
-        sortOrder: 2,
-        category: 'growth'
-      }
+              support: {
+          level: 'priority',
+          responseTime: '12h',
+          channels: ['email', 'chat'],
+          hours: 'extended-hours'
+        },
+        metadata: {
+          sortOrder: 2,
+          category: 'growth'
+        }
     },
     {
       name: 'Enterprise',
       slug: 'enterprise',
-      description: 'Advanced features for large institutions',
+      description: 'For large institutions with advanced needs',
       type: 'enterprise',
       isActive: true,
-      isPopular: true,
+      isPopular: false,
       pricing: {
         monthly: 199,
         annual: 149,
         currency: 'USD',
         billingCycle: 'both',
         discount: 25,
-        setupFee: 0,
-        trialDays: 14
+        setupFee: 99,
+        trialDays: 30
       },
       limits: {
-        users: -1, // Unlimited
-        courses: -1, // Unlimited
+        users: 2000,
+        courses: 200,
         storage: 100000, // 100GB
         bandwidth: 100,
-        apiCalls: 50000,
-        customDomains: 5
+        apiCalls: 25000,
+        customDomains: 3
       },
       features: [
         { name: 'Everything in Professional', description: 'All Professional plan features', enabled: true, category: 'core' },
-        { name: 'Unlimited Users & Courses', description: 'No limits on users or courses', enabled: true, category: 'premium' },
-        { name: 'Enterprise Analytics', description: 'Advanced business intelligence', enabled: true, category: 'premium' },
-        { name: '24/7 Phone Support', description: 'Round-the-clock phone support', enabled: true, category: 'premium' },
-        { name: 'Advanced Security', description: 'Enterprise-grade security features', enabled: true, category: 'premium' },
-        { name: 'Custom Domain', description: 'Use your own domain name', enabled: true, category: 'premium' },
-        { name: 'SSO Integration', description: 'Single sign-on capabilities', enabled: true, category: 'premium' },
-        { name: 'Advanced Compliance', description: 'Meet regulatory requirements', enabled: true, category: 'premium' },
-        { name: 'Dedicated Success Manager', description: 'Personal success manager', enabled: true, category: 'premium' },
-        { name: 'Custom Training', description: 'Tailored training sessions', enabled: true, category: 'premium' },
-        { name: 'Advanced Integrations', description: '1,500+ enterprise integrations', enabled: true, category: 'premium' },
-        { name: 'Advanced Governance', description: 'Comprehensive governance tools', enabled: true, category: 'premium' }
+        { name: 'Advanced Security', description: 'SSO, 2FA, and compliance features', enabled: true, category: 'enterprise' },
+        { name: 'Custom Integrations', description: 'Dedicated integration support', enabled: true, category: 'enterprise' },
+        { name: 'Dedicated Support', description: 'Personal account manager', enabled: true, category: 'enterprise' },
+        { name: 'Custom Branding', description: 'Full white-label solution', enabled: true, category: 'enterprise' }
       ],
-      restrictions: {
-        maxFileSize: 50,
-        allowedFileTypes: ['pdf', 'doc', 'docx', 'txt', 'rtf', 'jpg', 'jpeg', 'png', 'gif', 'mp4', 'avi', 'mov', 'mp3', 'wav', 'zip', 'rar'],
-        maxCourseDuration: 200,
-        maxAssignmentSize: 100
-      },
-      support: {
-        level: 'dedicated',
-        responseTime: '4h',
-        channels: ['email', 'chat', 'phone', 'video-call'],
-        hours: '24-7'
-      },
+              restrictions: {
+          maxFileSize: 50,
+          allowedFileTypes: ['pdf', 'doc', 'docx', 'txt', 'jpg', 'jpeg', 'png', 'mp4', 'mp3', 'zip', 'rar'],
+          maxCourseDuration: 200,
+          maxAssignmentSize: 100
+        },
+              support: {
+          level: 'dedicated',
+          responseTime: '2h',
+          channels: ['email', 'chat', 'phone'],
+          hours: '24-7'
+        },
       metadata: {
         sortOrder: 3,
-        category: 'scale'
+        category: 'enterprise'
       }
     },
     {
       name: 'Enterprise Plus',
       slug: 'enterprise-plus',
-      description: 'The ultimate LMS solution for enterprise needs',
-      type: 'enterprise',
+      description: 'Custom solution for enterprise institutions',
+      type: 'custom',
       isActive: true,
       isPopular: false,
-      isCustom: true,
-      pricing: {
-        monthly: null,
-        annual: null,
+            pricing: {
+        monthly: 499, // Custom pricing
+        annual: 399,
         currency: 'USD',
         billingCycle: 'both',
-        discount: 0,
+        discount: 20,
         setupFee: 0,
-        trialDays: 14
+        trialDays: 60
       },
       limits: {
-        users: -1, // Unlimited
-        courses: -1, // Unlimited
-        storage: -1, // Unlimited
-        bandwidth: -1, // Unlimited
-        apiCalls: -1, // Unlimited
-        customDomains: -1 // Unlimited
+        users: 10000, // High limit instead of unlimited
+        courses: 1000, // High limit instead of unlimited
+        storage: 1000000, // 1TB
+        bandwidth: 1000,
+        apiCalls: 100000,
+        customDomains: 10 // High limit instead of unlimited
       },
       features: [
         { name: 'Everything in Enterprise', description: 'All Enterprise plan features', enabled: true, category: 'core' },
-        { name: 'Unlimited Storage', description: 'No storage limitations', enabled: true, category: 'enterprise' },
-        { name: 'Advanced AI Features', description: 'AI-powered learning insights', enabled: true, category: 'enterprise' },
-        { name: 'Custom Development', description: 'Custom feature development', enabled: true, category: 'enterprise' },
-        { name: 'On-Premise Option', description: 'Deploy on your infrastructure', enabled: true, category: 'enterprise' },
-        { name: 'Advanced Governance', description: 'Comprehensive governance suite', enabled: true, category: 'enterprise' },
-        { name: 'Multi-Tenant Support', description: 'Support for multiple organizations', enabled: true, category: 'enterprise' },
-        { name: 'Custom Integrations', description: 'Build custom integrations', enabled: true, category: 'enterprise' },
-        { name: 'Dedicated Infrastructure', description: 'Dedicated server infrastructure', enabled: true, category: 'enterprise' },
-        { name: 'SLA Guarantees', description: 'Service level agreement guarantees', enabled: true, category: 'enterprise' },
-        { name: 'Advanced Reporting', description: 'Custom reporting and analytics', enabled: true, category: 'enterprise' },
-        { name: 'Enterprise SSO', description: 'Advanced single sign-on', enabled: true, category: 'enterprise' }
+        { name: 'Custom Development', description: 'Tailored features and integrations', enabled: true, category: 'enterprise' },
+        { name: 'On-Premise Option', description: 'Deploy on your own infrastructure', enabled: true, category: 'enterprise' },
+        { name: 'SLA Guarantee', description: '99.9% uptime guarantee', enabled: true, category: 'enterprise' },
+        { name: 'Training & Onboarding', description: 'Comprehensive training program', enabled: true, category: 'enterprise' }
       ],
       restrictions: {
-        maxFileSize: 150,
-        allowedFileTypes: ['pdf', 'doc', 'docx', 'txt', 'rtf', 'jpg', 'jpeg', 'png', 'gif', 'mp4', 'avi', 'mov', 'mp3', 'wav', 'zip', 'rar'],
-        maxCourseDuration: -1, // Unlimited
-        maxAssignmentSize: 200
+        maxFileSize: 100,
+        allowedFileTypes: ['pdf', 'doc', 'docx', 'txt', 'jpg', 'jpeg', 'png', 'mp4', 'mp3', 'zip', 'rar'],
+        maxCourseDuration: 500, // High limit instead of unlimited
+        maxAssignmentSize: 200 // High limit instead of unlimited
       },
       support: {
         level: 'dedicated',
-        responseTime: '2h',
-        channels: ['email', 'chat', 'phone', 'video-call', 'ticket'],
+        responseTime: '1h',
+        channels: ['email', 'chat', 'phone'],
         hours: '24-7'
       },
       metadata: {
@@ -226,298 +203,287 @@ const seedSubscriptionPlans = async () => {
       }
     }
   ];
-  
-  for (const planData of plans) {
-    const existingPlan = await SubscriptionPlan.findOne({ slug: planData.slug });
-    if (!existingPlan) {
-      const plan = new SubscriptionPlan(planData);
-      await plan.save();
-      console.log(`✅ Created plan: ${plan.name}`);
-    } else {
-      console.log(`⏭️  Plan already exists: ${planData.name}`);
-    }
+
+  try {
+    // Clear existing plans
+    await SubscriptionPlan.deleteMany({});
+    console.log('🧹 Cleared existing subscription plans');
+
+    // Create new plans
+    const createdPlans = await SubscriptionPlan.insertMany(plans);
+    console.log(`✅ Created ${createdPlans.length} subscription plans`);
+    
+    return createdPlans;
+  } catch (error) {
+    console.error('❌ Error seeding subscription plans:', error.message);
+    throw error;
   }
-  
-  console.log('✅ Subscription plans seeded successfully!');
 };
 
 const seedSampleOrganizations = async () => {
-  console.log('🌱 Seeding sample organizations...');
+  console.log('🏢 Seeding sample organizations...');
   
-  // Get the first admin user
-  const adminUser = await User.findOne({ role: 'admin' });
-  if (!adminUser) {
-    console.log('⚠️  No admin user found. Please run the main seeder first.');
-    return;
+  try {
+    // Clear existing organizations
+    await Organization.deleteMany({});
+    console.log('🧹 Cleared existing organizations');
+
+    const organizations = [
+      {
+        name: 'TaTa University',
+        slug: 'tata-university',
+        type: 'university',
+        description: 'Leading educational institution committed to excellence',
+        contactInfo: {
+          email: 'info@tata.edu',
+          phone: '15550123',
+          address: {
+            street: '123 Education Blvd',
+            city: 'Academic City',
+            state: 'CA',
+            zipCode: '90210',
+            country: 'USA'
+          }
+        },
+        subscription: {
+          plan: 'enterprise',
+          status: 'active',
+          startDate: new Date(),
+          endDate: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000), // 1 year
+          maxUsers: 5000,
+          maxCourses: 500,
+          maxStorage: 500000
+        },
+        billing: {
+          currency: 'USD',
+          monthlyPrice: 199,
+          annualPrice: 149,
+          discount: 25
+        },
+        statistics: {
+          totalUsers: 3200,
+          totalCourses: 280,
+          totalDepartments: 12,
+          totalRevenue: 1500000
+        },
+        status: 'active'
+      },
+      {
+        name: 'Tech Institute',
+        slug: 'tech-institute',
+        type: 'training-center',
+        description: 'Specialized technology training and certification',
+        contactInfo: {
+          email: 'contact@techinstitute.com',
+          phone: '15550456',
+          address: {
+            street: '456 Innovation Drive',
+            city: 'Tech Valley',
+            state: 'CA',
+            zipCode: '94025',
+            country: 'USA'
+          }
+        },
+        subscription: {
+          plan: 'professional',
+          status: 'active',
+          startDate: new Date(),
+          endDate: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000),
+          maxUsers: 800,
+          maxCourses: 75,
+          maxStorage: 50000
+        },
+        billing: {
+          currency: 'USD',
+          monthlyPrice: 79,
+          annualPrice: 59,
+          discount: 25
+        },
+        statistics: {
+          totalUsers: 650,
+          totalCourses: 45,
+          totalDepartments: 5,
+          totalRevenue: 450000
+        },
+        status: 'active'
+      },
+      {
+        name: 'Global Education Corp',
+        slug: 'global-education-corp',
+        type: 'corporate',
+        description: 'International corporate training and development',
+        contactInfo: {
+          email: 'info@globaledcorp.com',
+          phone: '15550789',
+          address: {
+            street: '789 Corporate Plaza',
+            city: 'Business District',
+            state: 'NY',
+            zipCode: '10001',
+            country: 'USA'
+          }
+        },
+        subscription: {
+          plan: 'enterprise',
+          status: 'trial',
+          startDate: new Date(),
+          endDate: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000),
+          maxUsers: 10000,
+          maxCourses: 1000,
+          maxStorage: 1000000
+        },
+        billing: {
+          currency: 'USD',
+          monthlyPrice: 499,
+          annualPrice: 399,
+          discount: 20
+        },
+        statistics: {
+          totalUsers: 0,
+          totalCourses: 0,
+          totalDepartments: 0,
+          totalRevenue: 0
+        },
+        status: 'active'
+      }
+    ];
+
+    const createdOrgs = await Organization.insertMany(organizations);
+    console.log(`✅ Created ${createdOrgs.length} sample organizations`);
+    
+    return createdOrgs;
+  } catch (error) {
+    console.error('❌ Error seeding organizations:', error.message);
+    throw error;
   }
-  
-  // Get subscription plans
-  const starterPlan = await SubscriptionPlan.findOne({ slug: 'starter' });
-  const professionalPlan = await SubscriptionPlan.findOne({ slug: 'professional' });
-  const enterprisePlan = await SubscriptionPlan.findOne({ slug: 'enterprise' });
-  
-  const organizations = [
-    {
-      name: 'TaTa University',
-      slug: 'tata-university',
-      type: 'university',
-      description: 'A leading university committed to academic excellence and innovation',
-      contactInfo: {
-        email: 'info@tata.edu',
-        phone: '+1-555-0123',
-        address: {
-          street: '123 University Ave',
-          city: 'Academic City',
-          state: 'Education State',
-          zipCode: '12345',
-          country: 'United States'
-        }
-      },
-      subscription: {
-        plan: starterPlan._id,
-        status: 'active',
-        startDate: new Date(),
-        endDate: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000), // 1 year
-        trialEndDate: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000), // 14 days
-        maxUsers: starterPlan.limits.users,
-        maxCourses: starterPlan.limits.courses,
-        maxStorage: starterPlan.limits.storage,
-        features: starterPlan.features.map(f => ({ name: f.name, enabled: f.enabled, limit: f.limit })),
-        autoRenew: true
-      },
-      billing: {
-        currency: 'USD',
-        monthlyPrice: starterPlan.pricing.monthly,
-        annualPrice: starterPlan.pricing.annual,
-        discount: starterPlan.pricing.discount
-      },
-      settings: {
-        branding: {
-          primaryColor: '#3B82F6',
-          secondaryColor: '#1F2937'
-        },
-        features: {
-          enableAnalytics: true,
-          enableAPI: false,
-          enableSSO: false,
-          enableWhiteLabel: false,
-          enableCustomDomain: false,
-          enableAdvancedSecurity: false
-        }
-      },
-      statistics: {
-        totalUsers: 85,
-        totalCourses: 8,
-        totalRevenue: starterPlan.pricing.monthly * 12,
-        monthlyActiveUsers: 75,
-        courseCompletionRate: 78,
-        averageUserRating: 4.2
-      },
-      status: 'active',
-      isVerified: true
-    },
-    {
-      name: 'Tech Institute',
-      slug: 'tech-institute',
-      type: 'training-center',
-      description: 'Professional training institute specializing in technology and innovation',
-      contactInfo: {
-        email: 'contact@techinstitute.com',
-        phone: '+1-555-0456',
-        address: {
-          street: '456 Innovation Blvd',
-          city: 'Tech City',
-          state: 'Innovation State',
-          zipCode: '67890',
-          country: 'United States'
-        }
-      },
-      subscription: {
-        plan: professionalPlan._id,
-        status: 'active',
-        startDate: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000), // Started 30 days ago
-        endDate: new Date(Date.now() + 335 * 24 * 60 * 60 * 1000), // 1 year from start
-        trialEndDate: new Date(Date.now() - 16 * 24 * 60 * 60 * 1000), // Trial ended 16 days ago
-        maxUsers: professionalPlan.limits.users,
-        maxCourses: professionalPlan.limits.courses,
-        maxStorage: professionalPlan.limits.storage,
-        features: professionalPlan.features.map(f => ({ name: f.name, enabled: f.enabled, limit: f.limit })),
-        autoRenew: true
-      },
-      billing: {
-        currency: 'USD',
-        monthlyPrice: professionalPlan.pricing.monthly,
-        annualPrice: professionalPlan.pricing.annual,
-        discount: professionalPlan.pricing.discount
-      },
-      settings: {
-        branding: {
-          primaryColor: '#10B981',
-          secondaryColor: '#059669'
-        },
-        features: {
-          enableAnalytics: true,
-          enableAPI: true,
-          enableSSO: false,
-          enableWhiteLabel: true,
-          enableCustomDomain: true,
-          enableAdvancedSecurity: false
-        }
-      },
-      statistics: {
-        totalUsers: 320,
-        totalCourses: 35,
-        totalRevenue: professionalPlan.pricing.monthly * 12,
-        monthlyActiveUsers: 285,
-        courseCompletionRate: 82,
-        averageUserRating: 4.5
-      },
-      status: 'active',
-      isVerified: true
-    },
-    {
-      name: 'Global Education Corp',
-      slug: 'global-education-corp',
-      type: 'corporate',
-      description: 'Multinational corporation providing comprehensive educational solutions',
-      contactInfo: {
-        email: 'info@globaleducation.com',
-        phone: '+1-555-0789',
-        address: {
-          street: '789 Corporate Plaza',
-          city: 'Business City',
-          state: 'Corporate State',
-          zipCode: '11111',
-          country: 'United States'
-        }
-      },
-      subscription: {
-        plan: enterprisePlan._id,
-        status: 'active',
-        startDate: new Date(Date.now() - 90 * 24 * 60 * 60 * 1000), // Started 90 days ago
-        endDate: new Date(Date.now() + 275 * 24 * 60 * 60 * 1000), // 1 year from start
-        trialEndDate: new Date(Date.now() - 76 * 24 * 60 * 60 * 1000), // Trial ended 76 days ago
-        maxUsers: enterprisePlan.limits.users,
-        maxCourses: enterprisePlan.limits.courses,
-        maxStorage: enterprisePlan.limits.storage,
-        features: enterprisePlan.features.map(f => ({ name: f.name, enabled: f.enabled, limit: f.limit })),
-        autoRenew: true
-      },
-      billing: {
-        currency: 'USD',
-        monthlyPrice: enterprisePlan.pricing.monthly,
-        annualPrice: enterprisePlan.pricing.annual,
-        discount: enterprisePlan.pricing.discount
-      },
-      settings: {
-        branding: {
-          primaryColor: '#8B5CF6',
-          secondaryColor: '#7C3AED'
-        },
-        features: {
-          enableAnalytics: true,
-          enableAPI: true,
-          enableSSO: true,
-          enableWhiteLabel: true,
-          enableCustomDomain: true,
-          enableAdvancedSecurity: true
-        }
-      },
-      statistics: {
-        totalUsers: 1200,
-        totalCourses: 150,
-        totalRevenue: enterprisePlan.pricing.monthly * 12,
-        monthlyActiveUsers: 1100,
-        courseCompletionRate: 88,
-        averageUserRating: 4.7
-      },
-      status: 'active',
-      isVerified: true
-    }
-  ];
-  
-  for (const orgData of organizations) {
-    const existingOrg = await Organization.findOne({ slug: orgData.slug });
-    if (!existingOrg) {
-      const organization = new Organization(orgData);
-      await organization.save();
-      console.log(`✅ Created organization: ${organization.name}`);
-    } else {
-      console.log(`⏭️  Organization already exists: ${orgData.name}`);
-    }
-  }
-  
-  console.log('✅ Sample organizations seeded successfully!');
 };
 
 const seedAnalytics = async () => {
-  console.log('🌱 Seeding sample analytics data...');
+  console.log('📊 Seeding sample analytics data...');
   
-  const organizations = await Organization.find();
-  
-  for (const org of organizations) {
-    // Generate some sample analytics data
+  try {
+    // Clear existing analytics
+    await Analytics.deleteMany({});
+    console.log('🧹 Cleared existing analytics');
+
+    // Get organization IDs
+    const organizations = await Organization.find();
+    if (organizations.length === 0) {
+      console.log('⚠️ No organizations found, skipping analytics');
+      return [];
+    }
+
+    const now = new Date();
     const analyticsData = [
       {
-        organization: org._id,
-        type: 'business',
-        category: 'subscription',
-        action: 'plan_subscribed',
-        value: org.billing.monthlyPrice,
-        metadata: {
-          planName: 'Sample Plan',
-          planType: 'basic'
-        }
-      },
-      {
-        organization: org._id,
+        organization: organizations[0]._id, // TaTa University
         type: 'user_behavior',
         category: 'user',
-        action: 'user_registered',
-        value: 1,
+        action: 'login',
+        label: 'daily_active_users',
+        value: 1250,
         metadata: {
-          userType: 'student'
+          page: '/dashboard',
+          userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)',
+          device: 'desktop',
+          session: {
+            id: 'session_123',
+            duration: 3600,
+            startTime: now,
+            endTime: new Date(now.getTime() + 3600000)
+          }
+        },
+        timestamp: now,
+        date: {
+          year: now.getFullYear(),
+          month: now.getMonth() + 1,
+          day: now.getDate(),
+          hour: now.getHours(),
+          week: Math.ceil((now.getDate() + new Date(now.getFullYear(), now.getMonth(), 1).getDay()) / 7)
+        },
+        performance: {
+          responseTime: 150,
+          loadTime: 800
         }
       },
       {
-        organization: org._id,
-        type: 'performance',
-        category: 'system',
-        action: 'page_load',
-        value: 1200, // 1.2 seconds
-        performance: {
-          loadTime: 1200,
-          responseTime: 800
+        organization: organizations[1]._id, // Tech Institute
+        type: 'business',
+        category: 'course',
+        action: 'course_finished',
+        label: 'completion_rate',
+        value: 78.5,
+        metadata: {
+          course: 'Advanced JavaScript',
+          duration: 45,
+          difficulty: 'intermediate'
+        },
+        timestamp: now,
+        date: {
+          year: now.getFullYear(),
+          month: now.getMonth() + 1,
+          day: now.getDate(),
+          hour: now.getHours(),
+          week: Math.ceil((now.getDate() + new Date(now.getFullYear(), now.getMonth(), 1).getDay()) / 7)
+        }
+      },
+      {
+        organization: organizations[2]._id, // Global Education Corp
+        type: 'business',
+        category: 'payment',
+        action: 'subscription_renewal',
+        label: 'monthly_recurring_revenue',
+        value: 25000,
+        metadata: {
+          currency: 'USD',
+          plan: 'enterprise',
+          billingCycle: 'annual'
+        },
+        timestamp: now,
+        date: {
+          year: now.getFullYear(),
+          month: now.getMonth() + 1,
+          day: now.getDate(),
+          hour: now.getHours(),
+          week: Math.ceil((now.getDate() + new Date(now.getFullYear(), now.getMonth(), 1).getDay()) / 7)
         }
       }
     ];
+
+    const createdAnalytics = await Analytics.insertMany(analyticsData);
+    console.log(`✅ Created ${createdAnalytics.length} analytics records`);
     
-    for (const analyticsDataItem of analyticsData) {
-      const analytics = new Analytics(analyticsDataItem);
-      await analytics.save();
-    }
+    return createdAnalytics;
+  } catch (error) {
+    console.error('❌ Error seeding analytics:', error.message);
+    throw error;
   }
-  
-  console.log('✅ Sample analytics data seeded successfully!');
 };
 
 const seedSaaSData = async () => {
   try {
     console.log('🚀 Starting SaaS data seeding...');
     
+    // Connect to database
+    await mongoose.connect(process.env.DATABASE);
+    console.log('✅ Connected to database');
+
+    // Seed data
     await seedSubscriptionPlans();
     await seedSampleOrganizations();
     await seedAnalytics();
-    
+
     console.log('🎉 SaaS data seeding completed successfully!');
-    console.log('\n📊 Summary:');
-    console.log('- Subscription plans created');
-    console.log('- Sample organizations created');
-    console.log('- Analytics data generated');
-    console.log('\n💡 You can now test the SaaS functionality!');
+    
+    // Close connection
+    await mongoose.connection.close();
+    console.log('🔌 Database connection closed');
     
   } catch (error) {
-    console.error('❌ Error seeding SaaS data:', error);
+    console.error('❌ Error seeding SaaS data:', error.message);
+    if (mongoose.connection.readyState === 1) {
+      await mongoose.connection.close();
+    }
     process.exit(1);
   }
 };
