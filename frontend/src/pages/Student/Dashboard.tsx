@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import DashboardLayout from '../../components/DashboardLayout';
-import { Book, FileText, CheckSquare, Calendar, Clock, Users, TrendingUp, Bell, Plus, Eye, Download } from 'lucide-react';
+import { Book, FileText, CheckSquare, Calendar, Clock, Users, TrendingUp, Bell, Plus, Eye, Download, Award, Target, BarChart3, PieChart, Activity } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/components/ui/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
@@ -148,52 +148,196 @@ const StudentDashboard = () => {
           </p>
         </div>
 
-        {/* Stats Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-          <div className="bg-white p-6 rounded-lg shadow-sm border">
-            <div className="flex items-center">
-              <div className="p-2 bg-blue-100 rounded-lg">
-                <Book className="h-6 w-6 text-blue-600" />
+        {/* Enhanced Stats Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+          <div className="group relative bg-gradient-to-br from-blue-50 to-blue-100 dark:from-blue-900/20 dark:to-blue-800/20 p-6 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105 border border-blue-200/50 dark:border-blue-700/50">
+            <div className="absolute top-4 right-4 w-12 h-12 bg-gradient-to-r from-blue-500 to-blue-600 rounded-xl opacity-10 group-hover:opacity-20 transition-opacity duration-300"></div>
+            <div className="flex items-center justify-between">
+              <div className="flex items-center">
+                <div className="p-3 bg-gradient-to-r from-blue-500 to-blue-600 rounded-xl shadow-lg">
+                  <Book className="h-6 w-6 text-white" />
+                </div>
+                <div className="ml-4">
+                  <p className="text-sm font-medium text-gray-600 dark:text-gray-300">Enrolled Courses</p>
+                  <p className="text-3xl font-bold text-gray-900 dark:text-white">{stats.totalCourses}</p>
+                </div>
               </div>
-              <div className="ml-4">
-                <p className="text-sm font-medium text-gray-600">Enrolled Courses</p>
-                <p className="text-2xl font-bold text-gray-900">{stats.totalCourses}</p>
-              </div>
-            </div>
-          </div>
-
-          <div className="bg-white p-6 rounded-lg shadow-sm border">
-            <div className="flex items-center">
-              <div className="p-2 bg-green-100 rounded-lg">
-                <FileText className="h-6 w-6 text-green-600" />
-              </div>
-              <div className="ml-4">
-                <p className="text-sm font-medium text-gray-600">Total Assignments</p>
-                <p className="text-2xl font-bold text-gray-900">{stats.totalAssignments}</p>
+              <div className="text-right">
+                <div className="flex items-center text-green-600 text-sm font-medium">
+                  <TrendingUp className="h-4 w-4 mr-1" />
+                  +2
+                </div>
+                <p className="text-xs text-gray-500 dark:text-gray-400">This month</p>
               </div>
             </div>
           </div>
 
-          <div className="bg-white p-6 rounded-lg shadow-sm border">
-            <div className="flex items-center">
-              <div className="p-2 bg-purple-100 rounded-lg">
-                <CheckSquare className="h-6 w-6 text-purple-600" />
+          <div className="group relative bg-gradient-to-br from-green-50 to-green-100 dark:from-green-900/20 dark:to-green-800/20 p-6 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105 border border-green-200/50 dark:border-green-700/50">
+            <div className="absolute top-4 right-4 w-12 h-12 bg-gradient-to-r from-green-500 to-green-600 rounded-xl opacity-10 group-hover:opacity-20 transition-opacity duration-300"></div>
+            <div className="flex items-center justify-between">
+              <div className="flex items-center">
+                <div className="p-3 bg-gradient-to-r from-green-500 to-green-600 rounded-xl shadow-lg">
+                  <FileText className="h-6 w-6 text-white" />
+                </div>
+                <div className="ml-4">
+                  <p className="text-sm font-medium text-gray-600 dark:text-gray-300">Total Assignments</p>
+                  <p className="text-3xl font-bold text-gray-900 dark:text-white">{stats.totalAssignments}</p>
+                </div>
               </div>
-              <div className="ml-4">
-                <p className="text-sm font-medium text-gray-600">Completed</p>
-                <p className="text-2xl font-bold text-gray-900">{stats.completedAssignments}</p>
+              <div className="text-right">
+                <div className="flex items-center text-blue-600 text-sm font-medium">
+                  <Target className="h-4 w-4 mr-1" />
+                  {stats.totalAssignments}
+                </div>
+                <p className="text-xs text-gray-500 dark:text-gray-400">Active</p>
               </div>
             </div>
           </div>
 
-          <div className="bg-white p-6 rounded-lg shadow-sm border">
-            <div className="flex items-center">
-              <div className="p-2 bg-yellow-100 rounded-lg">
-                <TrendingUp className="h-6 w-6 text-yellow-600" />
+          <div className="group relative bg-gradient-to-br from-purple-50 to-purple-100 dark:from-purple-900/20 dark:to-purple-800/20 p-6 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105 border border-purple-200/50 dark:border-purple-700/50">
+            <div className="absolute top-4 right-4 w-12 h-12 bg-gradient-to-r from-purple-500 to-purple-600 rounded-xl opacity-10 group-hover:opacity-20 transition-opacity duration-300"></div>
+            <div className="flex items-center justify-between">
+              <div className="flex items-center">
+                <div className="p-3 bg-gradient-to-r from-purple-500 to-purple-600 rounded-xl shadow-lg">
+                  <CheckSquare className="h-6 w-6 text-white" />
+                </div>
+                <div className="ml-4">
+                  <p className="text-sm font-medium text-gray-600 dark:text-gray-300">Completed</p>
+                  <p className="text-3xl font-bold text-gray-900 dark:text-white">{stats.completedAssignments}</p>
+                </div>
               </div>
-              <div className="ml-4">
-                <p className="text-sm font-medium text-gray-600">Average Grade</p>
-                <p className="text-2xl font-bold text-gray-900">{stats.averageGrade}%</p>
+              <div className="text-right">
+                <div className="flex items-center text-purple-600 text-sm font-medium">
+                  <Award className="h-4 w-4 mr-1" />
+                  {Math.round((stats.completedAssignments / stats.totalAssignments) * 100) || 0}%
+                </div>
+                <p className="text-xs text-gray-500 dark:text-gray-400">Completion rate</p>
+              </div>
+            </div>
+          </div>
+
+          <div className="group relative bg-gradient-to-br from-yellow-50 to-yellow-100 dark:from-yellow-900/20 dark:to-yellow-800/20 p-6 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105 border border-yellow-200/50 dark:border-yellow-700/50">
+            <div className="absolute top-4 right-4 w-12 h-12 bg-gradient-to-r from-yellow-500 to-yellow-600 rounded-xl opacity-10 group-hover:opacity-20 transition-opacity duration-300"></div>
+            <div className="flex items-center justify-between">
+              <div className="flex items-center">
+                <div className="p-3 bg-gradient-to-r from-yellow-500 to-yellow-600 rounded-xl shadow-lg">
+                  <TrendingUp className="h-6 w-6 text-white" />
+                </div>
+                <div className="ml-4">
+                  <p className="text-sm font-medium text-gray-600 dark:text-gray-300">Average Grade</p>
+                  <p className="text-3xl font-bold text-gray-900 dark:text-white">{stats.averageGrade}%</p>
+                </div>
+              </div>
+              <div className="text-right">
+                <div className="flex items-center text-yellow-600 text-sm font-medium">
+                  <BarChart3 className="h-4 w-4 mr-1" />
+                  A-
+                </div>
+                <p className="text-xs text-gray-500 dark:text-gray-400">Grade level</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Charts Section */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+          {/* Progress Chart */}
+          <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg border border-gray-200/50 dark:border-gray-700/50 overflow-hidden">
+            <div className="p-6 border-b border-gray-200/50 dark:border-gray-700/50">
+              <div className="flex items-center justify-between">
+                <h3 className="text-xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
+                  <BarChart3 className="h-5 w-5 text-blue-600" />
+                  Progress Overview
+                </h3>
+                <div className="flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400">
+                  <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
+                  This Month
+                </div>
+              </div>
+            </div>
+            <div className="p-6">
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <span className="text-sm font-medium text-gray-600 dark:text-gray-300">Course Completion</span>
+                  <span className="text-sm font-bold text-gray-900 dark:text-white">75%</span>
+                </div>
+                <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-3">
+                  <div className="bg-gradient-to-r from-blue-500 to-blue-600 h-3 rounded-full transition-all duration-1000 ease-out" style={{width: '75%'}}></div>
+                </div>
+                
+                <div className="flex items-center justify-between">
+                  <span className="text-sm font-medium text-gray-600 dark:text-gray-300">Assignment Submission</span>
+                  <span className="text-sm font-bold text-gray-900 dark:text-white">90%</span>
+                </div>
+                <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-3">
+                  <div className="bg-gradient-to-r from-green-500 to-green-600 h-3 rounded-full transition-all duration-1000 ease-out" style={{width: '90%'}}></div>
+                </div>
+                
+                <div className="flex items-center justify-between">
+                  <span className="text-sm font-medium text-gray-600 dark:text-gray-300">Quiz Performance</span>
+                  <span className="text-sm font-bold text-gray-900 dark:text-white">85%</span>
+                </div>
+                <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-3">
+                  <div className="bg-gradient-to-r from-purple-500 to-purple-600 h-3 rounded-full transition-all duration-1000 ease-out" style={{width: '85%'}}></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Grade Distribution */}
+          <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg border border-gray-200/50 dark:border-gray-700/50 overflow-hidden">
+            <div className="p-6 border-b border-gray-200/50 dark:border-gray-700/50">
+              <div className="flex items-center justify-between">
+                <h3 className="text-xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
+                  <PieChart className="h-5 w-5 text-green-600" />
+                  Grade Distribution
+                </h3>
+                <div className="flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400">
+                  <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                  All Time
+                </div>
+              </div>
+            </div>
+            <div className="p-6">
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className="w-4 h-4 bg-gradient-to-r from-green-500 to-green-600 rounded"></div>
+                    <span className="text-sm font-medium text-gray-600 dark:text-gray-300">A Grades</span>
+                  </div>
+                  <span className="text-sm font-bold text-gray-900 dark:text-white">45%</span>
+                </div>
+                
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className="w-4 h-4 bg-gradient-to-r from-blue-500 to-blue-600 rounded"></div>
+                    <span className="text-sm font-medium text-gray-600 dark:text-gray-300">B Grades</span>
+                  </div>
+                  <span className="text-sm font-bold text-gray-900 dark:text-white">35%</span>
+                </div>
+                
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className="w-4 h-4 bg-gradient-to-r from-yellow-500 to-yellow-600 rounded"></div>
+                    <span className="text-sm font-medium text-gray-600 dark:text-gray-300">C Grades</span>
+                  </div>
+                  <span className="text-sm font-bold text-gray-900 dark:text-white">15%</span>
+                </div>
+                
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className="w-4 h-4 bg-gradient-to-r from-red-500 to-red-600 rounded"></div>
+                    <span className="text-sm font-medium text-gray-600 dark:text-gray-300">D Grades</span>
+                  </div>
+                  <span className="text-sm font-bold text-gray-900 dark:text-white">5%</span>
+                </div>
+              </div>
+              
+              <div className="mt-6 pt-4 border-t border-gray-200/50 dark:border-gray-700/50">
+                <div className="flex items-center justify-between">
+                  <span className="text-sm font-medium text-gray-600 dark:text-gray-300">Overall GPA</span>
+                  <span className="text-2xl font-bold text-gray-900 dark:text-white">3.7</span>
+                </div>
               </div>
             </div>
           </div>
@@ -203,31 +347,57 @@ const StudentDashboard = () => {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* Enrolled Courses */}
           <div className="lg:col-span-2">
-            <div className="bg-white rounded-lg shadow-sm border">
-              <div className="p-6 border-b">
-                <h2 className="text-xl font-semibold text-gray-900">My Courses</h2>
+            <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg border border-gray-200/50 dark:border-gray-700/50 overflow-hidden">
+              <div className="p-6 border-b border-gray-200/50 dark:border-gray-700/50">
+                <div className="flex items-center justify-between">
+                  <h2 className="text-xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
+                    <Book className="h-5 w-5 text-blue-600" />
+                    My Courses
+                  </h2>
+                  <div className="flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400">
+                    <Activity className="h-4 w-4" />
+                    {enrolledCourses.length} Active
+                  </div>
+                </div>
               </div>
               <div className="p-6">
                 {enrolledCourses.length > 0 ? (
                   <div className="space-y-4">
                     {enrolledCourses.map((course) => (
-                      <div key={course._id} className="flex items-center justify-between p-4 border rounded-lg hover:bg-gray-50 transition-colors">
-                        <div className="flex items-center">
-                          <div className="p-2 bg-blue-100 rounded-lg mr-4">
-                            <Book className="h-5 w-5 text-blue-600" />
+                      <div key={course._id} className="group relative bg-gradient-to-r from-gray-50 to-gray-100 dark:from-gray-700 dark:to-gray-600 p-6 rounded-2xl border border-gray-200/50 dark:border-gray-600/50 hover:shadow-lg transition-all duration-300 transform hover:scale-[1.02]">
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center">
+                            <div className="p-3 bg-gradient-to-r from-blue-500 to-blue-600 rounded-xl shadow-lg mr-4 group-hover:shadow-xl transition-shadow duration-300">
+                              <Book className="h-6 w-6 text-white" />
+                            </div>
+                            <div>
+                              <h3 className="font-bold text-gray-900 dark:text-white text-lg">{course.title}</h3>
+                              <p className="text-sm text-gray-600 dark:text-gray-300 font-medium">{course.code}</p>
+                              <p className="text-xs text-gray-500 dark:text-gray-400">
+                                {course.instructorId?.firstName} {course.instructorId?.lastName}
+                              </p>
+                            </div>
                           </div>
-                          <div>
-                            <h3 className="font-medium text-gray-900">{course.title}</h3>
-                            <p className="text-sm text-gray-500">{course.code}</p>
-                            <p className="text-xs text-gray-400">
-                              {course.instructorId?.firstName} {course.instructorId?.lastName}
-                            </p>
+                          <div className="flex items-center gap-3">
+                            <div className="text-right">
+                              <div className="text-sm font-bold text-gray-900 dark:text-white">75%</div>
+                              <div className="text-xs text-gray-500 dark:text-gray-400">Progress</div>
+                            </div>
+                            <Button 
+                              variant="outline" 
+                              size="sm"
+                              className="bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 border-gray-300 dark:border-gray-600 shadow-md hover:shadow-lg transition-all duration-300"
+                            >
+                              <Eye className="h-4 w-4 mr-2" />
+                              View
+                            </Button>
                           </div>
                         </div>
-                        <Button variant="outline" size="sm">
-                          <Eye className="h-4 w-4 mr-2" />
-                          View
-                        </Button>
+                        <div className="mt-4">
+                          <div className="w-full bg-gray-200 dark:bg-gray-600 rounded-full h-2">
+                            <div className="bg-gradient-to-r from-blue-500 to-blue-600 h-2 rounded-full transition-all duration-1000 ease-out" style={{width: '75%'}}></div>
+                          </div>
+                        </div>
                       </div>
                     ))}
                   </div>
@@ -249,28 +419,31 @@ const StudentDashboard = () => {
           {/* Right Sidebar */}
           <div className="space-y-6">
             {/* Upcoming Assignments */}
-            <div className="bg-white rounded-lg shadow-sm border">
-              <div className="p-4 border-b">
-                <h3 className="font-semibold text-gray-900">Upcoming Assignments</h3>
+            <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg border border-gray-200/50 dark:border-gray-700/50 overflow-hidden">
+              <div className="p-6 border-b border-gray-200/50 dark:border-gray-700/50">
+                <h3 className="font-bold text-gray-900 dark:text-white flex items-center gap-2">
+                  <Clock className="h-5 w-5 text-orange-600" />
+                  Upcoming Assignments
+                </h3>
               </div>
               <div className="p-4">
                 {upcomingAssignments.length > 0 ? (
-                  <div className="space-y-3">
+                  <div className="space-y-4">
                     {upcomingAssignments.slice(0, 5).map((assignment) => (
-                      <div key={assignment._id} className="p-3 border rounded-lg">
-                        <div className="flex justify-between items-start mb-2">
-                          <h4 className="font-medium text-sm text-gray-900">{assignment.title}</h4>
-                          <span className={`text-xs font-medium ${getPriorityColor(assignment.dueDate)}`}>
+                      <div key={assignment._id} className="group relative bg-gradient-to-r from-gray-50 to-gray-100 dark:from-gray-700 dark:to-gray-600 p-4 rounded-xl border border-gray-200/50 dark:border-gray-600/50 hover:shadow-md transition-all duration-300">
+                        <div className="flex justify-between items-start mb-3">
+                          <h4 className="font-bold text-sm text-gray-900 dark:text-white">{assignment.title}</h4>
+                          <span className={`text-xs font-bold px-2 py-1 rounded-full ${getPriorityColor(assignment.dueDate)} bg-opacity-20`}>
                             {getPriorityText(assignment.dueDate)}
                           </span>
                         </div>
-                        <p className="text-xs text-gray-500 mb-2">{assignment.courseId?.title}</p>
+                        <p className="text-xs text-gray-600 dark:text-gray-300 mb-3 font-medium">{assignment.courseId?.title}</p>
                         <div className="flex items-center justify-between">
-                          <span className="text-xs text-gray-500">
-                            <Clock className="h-3 w-3 inline mr-1" />
+                          <span className="text-xs text-gray-500 dark:text-gray-400 flex items-center gap-1">
+                            <Clock className="h-3 w-3" />
                             {new Date(assignment.dueDate).toLocaleDateString()}
                           </span>
-                          <span className="text-xs font-medium text-gray-700">
+                          <span className="text-xs font-bold text-gray-700 dark:text-gray-300 bg-gray-200 dark:bg-gray-600 px-2 py-1 rounded-full">
                             {assignment.maxPoints} pts
                           </span>
                         </div>
@@ -292,44 +465,62 @@ const StudentDashboard = () => {
             </div>
 
             {/* Quick Actions */}
-            <div className="bg-white rounded-lg shadow-sm border">
-              <div className="p-4 border-b">
-                <h3 className="font-semibold text-gray-900">Quick Actions</h3>
+            <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg border border-gray-200/50 dark:border-gray-700/50 overflow-hidden">
+              <div className="p-6 border-b border-gray-200/50 dark:border-gray-700/50">
+                <h3 className="font-bold text-gray-900 dark:text-white flex items-center gap-2">
+                  <Target className="h-5 w-5 text-purple-600" />
+                  Quick Actions
+                </h3>
               </div>
-              <div className="p-4 space-y-3">
-                <Button variant="outline" className="w-full justify-start">
-                  <FileText className="h-4 w-4 mr-2" />
+              <div className="p-6 space-y-3">
+                <Button 
+                  variant="outline" 
+                  className="w-full justify-start bg-gradient-to-r from-blue-50 to-blue-100 dark:from-blue-900/20 dark:to-blue-800/20 hover:from-blue-100 hover:to-blue-200 dark:hover:from-blue-800/30 dark:hover:to-blue-700/30 border-blue-200 dark:border-blue-700 transition-all duration-300 transform hover:scale-105"
+                >
+                  <FileText className="h-4 w-4 mr-2 text-blue-600" />
                   Submit Assignment
                 </Button>
-                <Button variant="outline" className="w-full justify-start">
-                  <Download className="h-4 w-4 mr-2" />
+                <Button 
+                  variant="outline" 
+                  className="w-full justify-start bg-gradient-to-r from-green-50 to-green-100 dark:from-green-900/20 dark:to-green-800/20 hover:from-green-100 hover:to-green-200 dark:hover:from-green-800/30 dark:hover:to-green-700/30 border-green-200 dark:border-green-700 transition-all duration-300 transform hover:scale-105"
+                >
+                  <Download className="h-4 w-4 mr-2 text-green-600" />
                   Download Resources
                 </Button>
-                <Button variant="outline" className="w-full justify-start">
-                  <Calendar className="h-4 w-4 mr-2" />
+                <Button 
+                  variant="outline" 
+                  className="w-full justify-start bg-gradient-to-r from-purple-50 to-purple-100 dark:from-purple-900/20 dark:to-purple-800/20 hover:from-purple-100 hover:to-purple-200 dark:hover:from-purple-800/30 dark:hover:to-purple-700/30 border-purple-200 dark:border-purple-700 transition-all duration-300 transform hover:scale-105"
+                >
+                  <Calendar className="h-4 w-4 mr-2 text-purple-600" />
                   View Schedule
                 </Button>
-                <Button variant="outline" className="w-full justify-start">
-                  <Bell className="h-4 w-4 mr-2" />
+                <Button 
+                  variant="outline" 
+                  className="w-full justify-start bg-gradient-to-r from-orange-50 to-orange-100 dark:from-orange-900/20 dark:to-orange-800/20 hover:from-orange-100 hover:to-orange-200 dark:hover:from-orange-800/30 dark:hover:to-orange-700/30 border-orange-200 dark:border-orange-700 transition-all duration-300 transform hover:scale-105"
+                >
+                  <Bell className="h-4 w-4 mr-2 text-orange-600" />
                   Notifications
                 </Button>
               </div>
             </div>
 
             {/* Recent Activity */}
-            <div className="bg-white rounded-lg shadow-sm border">
-              <div className="p-4 border-b">
-                <h3 className="font-semibold text-gray-900">Recent Activity</h3>
+            <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg border border-gray-200/50 dark:border-gray-700/50 overflow-hidden">
+              <div className="p-6 border-b border-gray-200/50 dark:border-gray-700/50">
+                <h3 className="font-bold text-gray-900 dark:text-white flex items-center gap-2">
+                  <Activity className="h-5 w-5 text-green-600" />
+                  Recent Activity
+                </h3>
               </div>
-              <div className="p-4">
+              <div className="p-6">
                 {recentActivities.length > 0 ? (
-                  <div className="space-y-3">
+                  <div className="space-y-4">
                     {recentActivities.slice(0, 5).map((activity, index) => (
-                      <div key={index} className="flex items-start space-x-3">
-                        <div className="w-2 h-2 bg-blue-500 rounded-full mt-2"></div>
+                      <div key={index} className="flex items-start space-x-4 group">
+                        <div className="w-3 h-3 bg-gradient-to-r from-blue-500 to-blue-600 rounded-full mt-2 group-hover:scale-125 transition-transform duration-300"></div>
                         <div className="flex-1 min-w-0">
-                          <p className="text-sm text-gray-900">{activity.description}</p>
-                          <p className="text-xs text-gray-500">
+                          <p className="text-sm font-medium text-gray-900 dark:text-white">{activity.description}</p>
+                          <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
                             {new Date(activity.timestamp).toLocaleDateString()}
                           </p>
                         </div>
@@ -337,9 +528,12 @@ const StudentDashboard = () => {
                     ))}
                   </div>
                 ) : (
-                  <div className="text-center py-6">
-                    <Bell className="h-8 w-8 text-gray-400 mx-auto mb-2" />
-                    <p className="text-sm text-gray-500">No recent activity</p>
+                  <div className="text-center py-8">
+                    <div className="w-16 h-16 bg-gradient-to-r from-gray-100 to-gray-200 dark:from-gray-700 dark:to-gray-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                      <Activity className="h-8 w-8 text-gray-400" />
+                    </div>
+                    <p className="text-sm text-gray-500 dark:text-gray-400 font-medium">No recent activity</p>
+                    <p className="text-xs text-gray-400 dark:text-gray-500 mt-1">Your activity will appear here</p>
                   </div>
                 )}
               </div>
