@@ -24,8 +24,15 @@ export const authService = {
   },
 
   register: async (userData: RegisterData) => {
-    const response = await api.post('/auth/register', userData);
-    return response.data;
+    try {
+      console.log('Auth service register - userData:', userData);
+      const response = await api.post('/auth/register', userData);
+      console.log('Auth service register - response:', response.data);
+      return response.data;
+    } catch (error) {
+      console.error('Auth service register error:', error);
+      throw error;
+    }
   },
 
   logout: async () => {

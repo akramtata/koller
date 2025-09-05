@@ -63,10 +63,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     try {
       setError(null);
       setIsLoading(true);
+      console.log('AuthContext register - userData:', userData);
       const data = await authService.register(userData);
+      console.log('AuthContext register - response:', data);
       setUser(data.data.user);
+      return data;
     } catch (err: any) {
-      setError(err.response?.data?.message || 'Registration failed');
+      console.error('AuthContext register error:', err);
+      const errorMessage = err.response?.data?.message || 'Registration failed';
+      setError(errorMessage);
       throw err;
     } finally {
       setIsLoading(false);

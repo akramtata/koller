@@ -53,17 +53,21 @@ const Signup = () => {
   
   const onSubmit = async (data: FormData) => {
     try {
-      await register({
+      console.log('Submitting registration data:', data);
+      const result = await register({
         firstName: data.firstName,
         lastName: data.lastName,
         email: data.email,
         password: data.password,
         role: data.role
       });
+      console.log('Registration result:', result);
       toast.success('Registration successful! Please log in.');
       navigate('/login');
-    } catch (err) {
-      toast.error('Registration failed. Please try again.');
+    } catch (err: any) {
+      console.error('Registration error:', err);
+      const errorMessage = err.response?.data?.message || err.message || 'Registration failed. Please try again.';
+      toast.error(errorMessage);
     }
   };
 
