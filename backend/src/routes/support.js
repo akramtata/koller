@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const supportController = require('../controllers/supportController');
-const { protect, authorize } = require('../middleware/auth');
+const { protect, restrictTo } = require('../middleware/auth');
 
 // Create support ticket
 router.post('/tickets', protect, supportController.createSupportTicket);
@@ -10,9 +10,9 @@ router.post('/tickets', protect, supportController.createSupportTicket);
 router.get('/tickets', protect, supportController.getUserTickets);
 
 // Get all tickets (admin only)
-router.get('/admin/tickets', protect, authorize('admin'), supportController.getAllTickets);
+router.get('/admin/tickets', protect, restrictTo('admin'), supportController.getAllTickets);
 
 // Update ticket status (admin only)
-router.put('/admin/tickets/:ticketId', protect, authorize('admin'), supportController.updateTicketStatus);
+router.put('/admin/tickets/:ticketId', protect, restrictTo('admin'), supportController.updateTicketStatus);
 
 module.exports = router;

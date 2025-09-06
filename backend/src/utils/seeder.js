@@ -2,7 +2,7 @@ const User = require('../models/User');
 const Department = require('../models/Department');
 const Course = require('../models/Course');
 const connectDB = require('../config/database');
-require('dotenv').config({ path: '../config.env' });
+require('dotenv').config({ path: './config.env' });
 
 // Sample data
 const departments = [
