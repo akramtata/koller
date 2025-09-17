@@ -7,6 +7,14 @@ import {
   UserMinus, UserX, Clock, Calendar, BarChart
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import {
+  ChartContainer,
+  ChartLegend,
+  ChartLegendContent,
+  ChartTooltip,
+  ChartTooltipContent,
+} from '@/components/ui/chart';
+import { PieChart, Pie, Cell, BarChart as RBarChart, Bar, XAxis, YAxis, CartesianGrid } from 'recharts';
 import api from '@/lib/api';
 
 const AdminDashboard = () => {
@@ -14,9 +22,15 @@ const AdminDashboard = () => {
   if (!user) return <div className="p-8 text-center">Loading user data...</div>;
   
   // State for dashboard stats
-  const [stats, setStats] = useState<any>(null);
+  const [systemStats, setSystemStats] = useState<any>(null);
+  const [userStats, setUserStats] = useState<any>(null);
+  const [courseStatsApi, setCourseStatsApi] = useState<any>(null);
+  const [assignmentStatsApi, setAssignmentStatsApi] = useState<any>(null);
+  const [examStatsApi, setExamStatsApi] = useState<any>(null);
   const [loadingStats, setLoadingStats] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [allUsers, setAllUsers] = useState<any[]>([]);
+  const [dateRange, setDateRange] = useState<'7d' | '30d' | '90d' | 'all'>('30d');
 
   useEffect(() => {
     document.title = 'Admin Dashboard | TaTa LearnVerse';
@@ -24,8 +38,20 @@ const AdminDashboard = () => {
     const fetchStats = async () => {
       try {
         setLoadingStats(true);
-        const res = await api.get('/analytics/system-stats');
-        setStats(res.data.data);
+        const [systemRes, usersRes, coursesRes, assignmentsRes, examsRes, usersListRes] = await Promise.all([
+          api.get('/analytics/system'),
+          api.get('/analytics/users'),
+          api.get('/analytics/courses'),
+          api.get('/analytics/assignments'),
+          api.get('/analytics/exams'),
+          api.get('/users'),
+        ]);
+        setSystemStats(systemRes.data.data);
+        setUserStats(usersRes.data.data);
+        setCourseStatsApi(coursesRes.data.data);
+        setAssignmentStatsApi(assignmentsRes.data.data);
+        setExamStatsApi(examsRes.data.data);
+        setAllUsers(Array.isArray(usersListRes.data.data) ? usersListRes.data.data : []);
       } catch (err: any) {
         setError('Failed to load dashboard stats');
       } finally {
@@ -37,29 +63,75 @@ const AdminDashboard = () => {
 
   // Helper to get user count by role
   const getUserCount = (role: string) => {
-    if (!stats?.users) return 0;
-    const found = stats.users.find((u: any) => u.role === role);
+    const dist = userStats?.roleDistribution || [];
+    const found = dist.find((u: any) => (u._id || u.role) === role);
     return found ? Number(found.count) : 0;
   };
 
   // Helper to get total users
   const getTotalUsers = () => {
-    if (!stats?.users) return 0;
-    return stats.users.reduce((sum: number, u: any) => sum + Number(u.count), 0);
+    if (!userStats?.roleDistribution) return systemStats?.totalUsers || 0;
+    return userStats.roleDistribution.reduce((sum: number, u: any) => sum + Number(u.count), 0);
   };
 
   // Helper to get total courses
   const getTotalCourses = () => {
-    if (!stats?.courses) return 0;
-    return stats.courses.reduce((sum: number, c: any) => sum + Number(c.count), 0);
+    return Number(systemStats?.totalCourses || 0);
   };
 
   // Helper to get active classes (example: use all courses for now)
   const getActiveClasses = () => getTotalCourses();
 
-  // Use real recent users and assignment stats from API
-  const recentUsers = stats?.recentUsers || [];
-  const assignmentStats = stats?.assignments || { totalAssignments: 0, averageMarks: 0 };
+  // Recent users from API with client-side date range filter
+  const cutoffDate = (() => {
+    const now = new Date();
+    if (dateRange === 'all') return null;
+    const d = new Date(now);
+    if (dateRange === '7d') d.setDate(now.getDate() - 7);
+    if (dateRange === '30d') d.setDate(now.getDate() - 30);
+    if (dateRange === '90d') d.setDate(now.getDate() - 90);
+    return d;
+  })();
+
+  const recentUsers = allUsers
+    .filter(u => !cutoffDate || (u.createdAt && new Date(u.createdAt) >= cutoffDate))
+    .sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime())
+    .slice(0, 6);
+  const assignmentStats = {
+    totalAssignments: Array.isArray(assignmentStatsApi?.assignmentStats)
+      ? assignmentStatsApi.assignmentStats.reduce((sum: number, a: any) => sum + Number(a.count), 0)
+      : 0,
+    averageMarks: Number(assignmentStatsApi?.gradeStats?.averageGrade || 0),
+  };
+
+  // Datasets for charts
+  const userDistributionData = (userStats?.roleDistribution || []).map((u: any) => ({
+    role: u._id,
+    count: Number(u.count || 0),
+  }));
+
+  const courseBySemesterData = (courseStatsApi?.semesterDistribution || []).map((c: any) => ({
+    semester: c._id ?? 'Unknown',
+    count: Number(c.count || 0),
+  }));
+
+  const assignmentSubmissionData = (assignmentStatsApi?.submissionStats || []).map((s: any) => ({
+    status: s._id ?? 'unknown',
+    count: Number(s.count || 0),
+  }));
+
+  const examSubmissionData = (examStatsApi?.submissionStats || []).map((s: any) => ({
+    status: s._id ?? 'unknown',
+    count: Number(s.count || 0),
+  }));
+
+  const roleColors: Record<string, string> = {
+    student: '#f97316', // orange-500
+    instructor: '#2563eb', // blue-600
+    admin: '#16a34a', // green-600
+    moderator: '#d97706', // amber-600
+    committee: '#7c3aed', // violet-600
+  };
 
   if (loadingStats) return <div className="p-8 text-center">Loading dashboard stats...</div>;
   if (error) return <div className="p-8 text-center text-red-500">{error}</div>;
@@ -166,6 +238,22 @@ const AdminDashboard = () => {
         </div>
       </div>
       
+      {/* Filters */}
+      <div className="mb-4 flex items-center gap-3">
+        <span className="text-sm text-gray-600">Date range:</span>
+        <div className="flex gap-2">
+          {(['7d','30d','90d','all'] as const).map(r => (
+            <button
+              key={r}
+              onClick={() => setDateRange(r)}
+              className={`px-3 py-1 rounded-md text-sm border ${dateRange === r ? 'bg-gray-900 text-white dark:bg-white dark:text-gray-900' : 'bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200'}`}
+            >
+              {r.toUpperCase()}
+            </button>
+          ))}
+        </div>
+      </div>
+
       {/* User Distribution */}
       <DashboardCard title="User Distribution" className="mb-6">
         <div className="grid grid-cols-1 md:grid-cols-5 gap-4 mt-4">
@@ -230,6 +318,100 @@ const AdminDashboard = () => {
               <span className="text-gray-600">Average Marks</span>
               <span className="font-bold">{Number(assignmentStats.averageMarks).toFixed(2)}</span>
             </div>
+          </div>
+        </DashboardCard>
+      </div>
+
+      {/* Charts Row */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-6">
+        {/* User Distribution Pie */}
+        <DashboardCard title="User Distribution (Roles)">
+          <div className="mt-4">
+            {userDistributionData.length === 0 ? (
+              <div className="text-gray-500">No data.</div>
+            ) : (
+              <ChartContainer
+                config={{}}
+                className="w-full h-64"
+              >
+                <PieChart>
+                  <Pie
+                    data={userDistributionData}
+                    dataKey="count"
+                    nameKey="role"
+                    cx="50%"
+                    cy="50%"
+                    outerRadius={90}
+                    label
+                  >
+                    {userDistributionData.map((entry, index) => (
+                      <Cell key={`cell-${index}`} fill={roleColors[entry.role] || '#94a3b8'} />
+                    ))}
+                  </Pie>
+                  <ChartTooltip content={<ChartTooltipContent />} />
+                  <ChartLegend content={<ChartLegendContent />} />
+                </PieChart>
+              </ChartContainer>
+            )}
+          </div>
+        </DashboardCard>
+
+        {/* Courses by Semester Bar */}
+        <DashboardCard title="Courses by Semester">
+          <div className="mt-4">
+            {courseBySemesterData.length === 0 ? (
+              <div className="text-gray-500">No data.</div>
+            ) : (
+              <ChartContainer config={{}} className="w-full h-64">
+                <RBarChart data={courseBySemesterData}>
+                  <CartesianGrid strokeDasharray="3 3" />
+                  <XAxis dataKey="semester" />
+                  <YAxis allowDecimals={false} />
+                  <ChartTooltip content={<ChartTooltipContent />} />
+                  <Bar dataKey="count" fill="#6366f1" />
+                </RBarChart>
+              </ChartContainer>
+            )}
+          </div>
+        </DashboardCard>
+
+        {/* Assignment Submissions Bar */}
+        <DashboardCard title="Assignment Submissions">
+          <div className="mt-4">
+            {assignmentSubmissionData.length === 0 ? (
+              <div className="text-gray-500">No data.</div>
+            ) : (
+              <ChartContainer config={{}} className="w-full h-64">
+                <RBarChart data={assignmentSubmissionData}>
+                  <CartesianGrid strokeDasharray="3 3" />
+                  <XAxis dataKey="status" />
+                  <YAxis allowDecimals={false} />
+                  <ChartTooltip content={<ChartTooltipContent />} />
+                  <Bar dataKey="count" fill="#10b981" />
+                </RBarChart>
+              </ChartContainer>
+            )}
+          </div>
+        </DashboardCard>
+      </div>
+
+      {/* Exams Submissions */}
+      <div className="grid grid-cols-1 gap-6 mt-6">
+        <DashboardCard title="Exam Submissions">
+          <div className="mt-4">
+            {examSubmissionData.length === 0 ? (
+              <div className="text-gray-500">No data.</div>
+            ) : (
+              <ChartContainer config={{}} className="w-full h-64">
+                <RBarChart data={examSubmissionData}>
+                  <CartesianGrid strokeDasharray="3 3" />
+                  <XAxis dataKey="status" />
+                  <YAxis allowDecimals={false} />
+                  <ChartTooltip content={<ChartTooltipContent />} />
+                  <Bar dataKey="count" fill="#f59e0b" />
+                </RBarChart>
+              </ChartContainer>
+            )}
           </div>
         </DashboardCard>
       </div>
