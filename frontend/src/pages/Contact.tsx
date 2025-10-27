@@ -31,7 +31,7 @@ const Contact = () => {
       subject: '',
       message: ''
     });
-    
+
     // Reset success message after a few seconds
     setTimeout(() => {
       setFormSuccess(false);

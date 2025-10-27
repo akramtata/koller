@@ -22,6 +22,8 @@ const examRoutes = require('./routes/examRoutes');
 const noticeRoutes = require('./routes/noticeRoutes');
 const analyticsRoutes = require('./routes/analyticsRoutes');
 const adminRoutes = require('./routes/adminRoutes');
+const subscriptionRoutes = require('./routes/subscription');
+const paymentRoutes = require('./routes/payment');
 
 const app = express();
 
@@ -80,7 +82,9 @@ if (process.env.NODE_ENV === 'development') {
 // Static files
 app.use('/uploads', express.static('uploads'));
 
-// API Routes
+// API Routes - Payment routes must come before body parser for webhooks
+app.use('/api/payments', paymentRoutes);
+app.use('/api/subscriptions', subscriptionRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/courses', courseRoutes);

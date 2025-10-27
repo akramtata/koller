@@ -1,39 +1,72 @@
 const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);
 const Subscription = require('../models/Subscription');
-const User = require('../models/User');
 const SubscriptionPlan = require('../models/SubscriptionPlan');
+const Organization = require('../models/Organization');
+const User = require('../models/User');
+const Payment = require('../models/Payment');
 
-// Create Stripe checkout session
+// Create Stripe checkout session for organization
 const createCheckoutSession = async (req, res) => {
   try {
-    const { planId, userId } = req.body;
+    const { planId, billingCycle = 'monthly', organizationId } = req.body;
+
+    // Get organization (multi-tenant support)
+    const organization = organizationId 
+      ? await Organization.findById(organizationId)
+      : req.organization;
+    
+    if (!organization) {
+      return res.status(404).json({ 
+        success: false,
+        message: 'Organization not found' 
+      });
+    }
 
     // Get subscription plan
     const plan = await SubscriptionPlan.findById(planId);
-    if (!plan) {
-      return res.status(404).json({ message: 'Subscription plan not found' });
+    if (!plan || !plan.isActive) {
+      return res.status(404).json({ 
+        success: false,
+        message: 'Subscription plan not found or inactive' 
+      });
     }
 
-    // Get user
-    const user = await User.findById(userId);
-    if (!user) {
-      return res.status(404).json({ message: 'User not found' });
+    // Determine price based on billing cycle
+    const price = billingCycle === 'annual' ? plan.pricing.annual : plan.pricing.monthly;
+    const priceInCents = Math.round(price * 100);
+
+    // Create Stripe customer if doesn't exist
+    let stripeCustomerId = organization.subscription?.stripeCustomerId;
+    if (!stripeCustomerId) {
+      const customer = await stripe.customers.create({
+        email: organization.contactInfo.email,
+        name: organization.name,
+        metadata: {
+          organizationId: organization._id.toString(),
+        }
+      });
+      stripeCustomerId = customer.id;
+      
+      // Save customer ID to organization
+      organization.subscription.stripeCustomerId = stripeCustomerId;
+      await organization.save();
     }
 
-    // Create Stripe checkout session
+    // Create checkout session
     const session = await stripe.checkout.sessions.create({
+      customer: stripeCustomerId,
       payment_method_types: ['card'],
       line_items: [
         {
           price_data: {
-            currency: 'usd',
+            currency: plan.pricing.currency || 'usd',
             product_data: {
               name: plan.name,
-              description: plan.description,
+              description: plan.description || `Subscription to ${plan.name} plan`,
             },
-            unit_amount: plan.price * 100, // Convert to cents
+            unit_amount: priceInCents,
             recurring: {
-              interval: plan.billingCycle,
+              interval: billingCycle === 'annual' ? 'year' : 'month',
             },
           },
           quantity: 1,
@@ -42,17 +75,29 @@ const createCheckoutSession = async (req, res) => {
       mode: 'subscription',
       success_url: `${process.env.FRONTEND_URL}/dashboard?success=true&session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${process.env.FRONTEND_URL}/pricing?canceled=true`,
-      customer_email: user.email,
+      customer_email: organization.contactInfo.email,
       metadata: {
-        userId: userId.toString(),
+        organizationId: organization._id.toString(),
         planId: planId.toString(),
+        planName: plan.name,
+        billingCycle,
+        userId: req.user?._id.toString()
       },
+      allow_promotion_codes: true,
     });
 
-    res.json({ sessionId: session.id, url: session.url });
+    res.json({ 
+      success: true,
+      sessionId: session.id, 
+      url: session.url 
+    });
   } catch (error) {
     console.error('Stripe checkout error:', error);
-    res.status(500).json({ message: 'Payment processing failed', error: error.message });
+    res.status(500).json({ 
+      success: false,
+      message: 'Payment processing failed', 
+      error: error.message 
+    });
   }
 };
 
@@ -95,116 +140,274 @@ const handleWebhook = async (req, res) => {
 
 // Handle successful checkout
 const handleCheckoutCompleted = async (session) => {
-  const { userId, planId } = session.metadata;
-  
-  // Create subscription
-  const subscription = new Subscription({
-    user: userId,
-    plan: planId,
-    status: 'active',
-    stripeSubscriptionId: session.subscription,
-    currentPeriodStart: new Date(session.subscription_details.current_period_start * 1000),
-    currentPeriodEnd: new Date(session.subscription_details.current_period_end * 1000),
-  });
+  try {
+    const { organizationId, planId, planName, billingCycle } = session.metadata;
+    
+    if (!organizationId || !planId) {
+      console.error('Missing metadata in checkout session');
+      return;
+    }
 
-  await subscription.save();
+    // Get the full subscription from Stripe
+    const stripeSubscription = await stripe.subscriptions.retrieve(session.subscription);
 
-  // Update user subscription status
-  await User.findByIdAndUpdate(userId, {
-    subscription: subscription._id,
-    subscriptionStatus: 'active'
-  });
+    // Update organization subscription
+    const organization = await Organization.findById(organizationId);
+    if (!organization) {
+      console.error('Organization not found:', organizationId);
+      return;
+    }
+
+    const now = new Date();
+    const endDate = new Date(stripeSubscription.current_period_end * 1000);
+
+    // Update organization subscription
+    organization.subscription = {
+      ...organization.subscription,
+      plan: planId,
+      status: 'active',
+      startDate: new Date(stripeSubscription.current_period_start * 1000),
+      endDate: endDate,
+      autoRenew: true,
+      nextBillingDate: endDate,
+      stripeCustomerId: stripeSubscription.customer
+    };
+
+    // Update plan limits from SubscriptionPlan
+    const plan = await SubscriptionPlan.findById(planId);
+    if (plan) {
+      organization.subscription.maxUsers = plan.limits.users;
+      organization.subscription.maxCourses = plan.limits.courses;
+      organization.subscription.maxStorage = plan.limits.storage;
+      organization.subscription.features = plan.features;
+      organization.billing.monthlyPrice = plan.pricing.monthly;
+      organization.billing.annualPrice = plan.pricing.annual;
+    }
+
+    await organization.save();
+
+    // Create payment record
+    const payment = new Payment({
+      organization: organizationId,
+      user: session.metadata.userId,
+      type: 'subscription',
+      status: 'completed',
+      amount: stripeSubscription.items.data[0].price.unit_amount / 100,
+      currency: stripeSubscription.currency,
+      stripePaymentIntentId: session.payment_intent,
+      subscription: {
+        plan: planId,
+        startDate: organization.subscription.startDate,
+        endDate: organization.subscription.endDate,
+      },
+      metadata: {
+        description: `Subscription to ${planName} (${billingCycle})`,
+        stripeSessionId: session.id,
+      }
+    });
+
+    await payment.save();
+
+    console.log(`✅ Organization ${organizationId} subscribed to ${planName}`);
+  } catch (error) {
+    console.error('Error handling checkout completed:', error);
+  }
 };
 
-// Handle successful payment
+// Handle successful payment (recurring)
 const handlePaymentSucceeded = async (invoice) => {
-  const subscription = await Subscription.findOne({
-    stripeSubscriptionId: invoice.subscription
-  });
+  try {
+    const subscription = await stripe.subscriptions.retrieve(invoice.subscription);
+    const organization = await Organization.findOne({
+      'subscription.stripeCustomerId': subscription.customer
+    });
 
-  if (subscription) {
-    subscription.status = 'active';
-    subscription.currentPeriodStart = new Date(invoice.period_start * 1000);
-    subscription.currentPeriodEnd = new Date(invoice.period_end * 1000);
-    await subscription.save();
+    if (organization) {
+      // Update organization subscription dates
+      organization.subscription.endDate = new Date(subscription.current_period_end * 1000);
+      organization.subscription.nextBillingDate = organization.subscription.endDate;
+      organization.subscription.status = 'active';
+      await organization.save();
+
+      // Create payment record
+      const payment = new Payment({
+        organization: organization._id,
+        type: 'recurring',
+        status: 'completed',
+        amount: invoice.amount_paid / 100,
+        currency: invoice.currency,
+        stripeInvoiceId: invoice.id,
+        subscription: {
+          plan: organization.subscription.plan,
+          periodStart: new Date(subscription.current_period_start * 1000),
+          periodEnd: new Date(subscription.current_period_end * 1000),
+        },
+        metadata: {
+          description: 'Recurring subscription payment',
+        }
+      });
+
+      await payment.save();
+      console.log(`✅ Recurring payment succeeded for organization ${organization._id}`);
+    }
+  } catch (error) {
+    console.error('Error handling payment succeeded:', error);
   }
 };
 
 // Handle failed payment
 const handlePaymentFailed = async (invoice) => {
-  const subscription = await Subscription.findOne({
-    stripeSubscriptionId: invoice.subscription
-  });
+  try {
+    const subscription = await stripe.subscriptions.retrieve(invoice.subscription);
+    const organization = await Organization.findOne({
+      'subscription.stripeCustomerId': subscription.customer
+    });
 
-  if (subscription) {
-    subscription.status = 'past_due';
-    await subscription.save();
+    if (organization) {
+      organization.subscription.status = 'past_due';
+      await organization.save();
+
+      // Create payment record for failed payment
+      const payment = new Payment({
+        organization: organization._id,
+        type: 'recurring',
+        status: 'failed',
+        amount: invoice.amount_due / 100,
+        currency: invoice.currency,
+        stripeInvoiceId: invoice.id,
+        metadata: {
+          description: 'Subscription payment failed',
+          attemptCount: invoice.attempt_count,
+        }
+      });
+
+      await payment.save();
+      console.log(`⚠️ Payment failed for organization ${organization._id}`);
+    }
+  } catch (error) {
+    console.error('Error handling payment failed:', error);
   }
 };
 
 // Handle subscription cancellation
-const handleSubscriptionDeleted = async (subscription) => {
-  const sub = await Subscription.findOne({
-    stripeSubscriptionId: subscription.id
-  });
+const handleSubscriptionDeleted = async (stripeSubscription) => {
+  try {
+    const organization = await Organization.findOne({
+      'subscription.stripeCustomerId': stripeSubscription.customer
+    });
 
-  if (sub) {
-    sub.status = 'canceled';
-    await sub.save();
+    if (organization) {
+      organization.subscription.status = 'cancelled';
+      organization.subscription.autoRenew = false;
+      await organization.save();
+
+      console.log(`⚠️ Subscription cancelled for organization ${organization._id}`);
+    }
+  } catch (error) {
+    console.error('Error handling subscription deleted:', error);
   }
 };
 
-// Get user's subscription status
+// Get organization's subscription status
 const getSubscriptionStatus = async (req, res) => {
   try {
-    const userId = req.user.id;
+    const organization = req.organization;
     
-    const subscription = await Subscription.findOne({ user: userId })
-      .populate('plan')
-      .sort({ createdAt: -1 });
-
-    if (!subscription) {
-      return res.json({ 
-        hasSubscription: false,
-        status: 'inactive'
+    if (!organization) {
+      return res.status(404).json({ 
+        success: false,
+        message: 'Organization not found' 
       });
     }
 
+    // Get current subscription plan details
+    const plan = await SubscriptionPlan.findById(organization.subscription.plan);
+
     res.json({
-      hasSubscription: true,
-      status: subscription.status,
-      plan: subscription.plan,
-      currentPeriodStart: subscription.currentPeriodStart,
-      currentPeriodEnd: subscription.currentPeriodEnd,
+      success: true,
+      hasSubscription: organization.subscription.status !== 'trial' || organization.subscription.status !== 'expired',
+      status: organization.subscription.status,
+      plan: plan ? {
+        id: plan._id,
+        name: plan.name,
+        type: plan.type
+      } : null,
+      currentPeriodStart: organization.subscription.startDate,
+      currentPeriodEnd: organization.subscription.endDate,
+      nextBillingDate: organization.subscription.nextBillingDate,
+      autoRenew: organization.subscription.autoRenew,
+      limits: {
+        users: {
+          current: organization.statistics.totalUsers,
+          max: organization.subscription.maxUsers
+        },
+        courses: {
+          current: organization.statistics.totalCourses,
+          max: organization.subscription.maxCourses
+        },
+        storage: {
+          max: organization.subscription.maxStorage
+        }
+      }
     });
   } catch (error) {
     console.error('Get subscription status error:', error);
-    res.status(500).json({ message: 'Failed to get subscription status' });
+    res.status(500).json({ 
+      success: false,
+      message: 'Failed to get subscription status' 
+    });
   }
 };
 
-// Cancel subscription
+// Cancel subscription (for organization)
 const cancelSubscription = async (req, res) => {
   try {
-    const userId = req.user.id;
+    const organization = req.organization;
     
-    const subscription = await Subscription.findOne({ user: userId });
-    if (!subscription) {
-      return res.status(404).json({ message: 'No active subscription found' });
+    if (!organization) {
+      return res.status(404).json({ 
+        success: false,
+        message: 'Organization not found' 
+      });
     }
 
-    // Cancel in Stripe
-    await stripe.subscriptions.update(subscription.stripeSubscriptionId, {
-      cancel_at_period_end: true
+    if (organization.subscription.status !== 'active') {
+      return res.status(400).json({ 
+        success: false,
+        message: 'No active subscription to cancel' 
+      });
+    }
+
+    // Cancel in Stripe (at period end)
+    if (organization.subscription.stripeCustomerId) {
+      const subscriptions = await stripe.subscriptions.list({
+        customer: organization.subscription.stripeCustomerId,
+        limit: 1
+      });
+
+      if (subscriptions.data.length > 0) {
+        await stripe.subscriptions.update(subscriptions.data[0].id, {
+          cancel_at_period_end: true
+        });
+      }
+    }
+
+    // Update organization
+    organization.subscription.autoRenew = false;
+    await organization.save();
+
+    res.json({ 
+      success: true,
+      message: 'Subscription will be canceled at the end of the billing period',
+      endDate: organization.subscription.endDate
     });
-
-    subscription.status = 'canceled';
-    await subscription.save();
-
-    res.json({ message: 'Subscription canceled successfully' });
   } catch (error) {
     console.error('Cancel subscription error:', error);
-    res.status(500).json({ message: 'Failed to cancel subscription' });
+    res.status(500).json({ 
+      success: false,
+      message: 'Failed to cancel subscription',
+      error: error.message 
+    });
   }
 };
 

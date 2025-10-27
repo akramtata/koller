@@ -1,240 +1,251 @@
 const nodemailer = require('nodemailer');
-const handlebars = require('handlebars');
-const fs = require('fs').promises;
-const path = require('path');
-const Queue = require('bull');
-const logger = require('./logger');
 
-// Create email queue
-const emailQueue = new Queue('email-queue', {
-  redis: {
-    host: process.env.REDIS_HOST || 'localhost',
-    port: process.env.REDIS_PORT || 6379
+// Initialize email transporter
+const createTransporter = () => {
+  if (!process.env.EMAIL_HOST || !process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
+    console.warn('⚠️ Email service not configured. Email functionality will be disabled.');
+    return null;
   }
-});
 
-// Create transporter
-const transporter = nodemailer.createTransport({
-  host: process.env.EMAIL_HOST,
-  port: process.env.EMAIL_PORT,
-  secure: process.env.EMAIL_SECURE === 'true',
-  auth: {
-    user: process.env.EMAIL_USER,
-    pass: process.env.EMAIL_PASSWORD
+  return nodemailer.createTransporter({
+    host: process.env.EMAIL_HOST,
+    port: parseInt(process.env.EMAIL_PORT) || 587,
+    secure: process.env.EMAIL_SECURE === 'true',
+    auth: {
+      user: process.env.EMAIL_USER,
+      pass: process.env.EMAIL_PASS
+    },
+    // Gmail specific settings
+    ...(process.env.EMAIL_HOST === 'smtp.gmail.com' && {
+      service: 'gmail'
+    })
+  });
+};
+
+const transporter = createTransporter();
+
+// Send email
+const sendEmail = async (options) => {
+  if (!transporter) {
+    console.warn('Email service not configured. Skipping email send.');
+    return { success: false, message: 'Email service not configured' };
   }
-});
 
-// Load email templates
-const loadTemplate = async (templateName) => {
-  const templatePath = path.join(__dirname, '../templates/emails', `${templateName}.hbs`);
-  const template = await fs.readFile(templatePath, 'utf-8');
-  return handlebars.compile(template);
+  try {
+    const mailOptions = {
+      from: `"TaTa LMS" <${process.env.EMAIL_FROM || process.env.EMAIL_USER}>`,
+      to: options.to,
+      subject: options.subject,
+      html: options.html,
+      text: options.text
+    };
+
+    const info = await transporter.sendMail(mailOptions);
+    console.log(`✅ Email sent: ${info.messageId}`);
+    return { success: true, messageId: info.messageId };
+  } catch (error) {
+    console.error('❌ Error sending email:', error.message);
+    throw error;
+  }
 };
 
 // Email templates
 const templates = {
-  welcome: {
-    subject: 'Welcome to TaTa LMS',
-    template: 'welcome'
-  },
-  courseEnrollment: {
-    subject: 'Course Enrollment Confirmation',
-    template: 'course-enrollment'
-  },
-  assignmentSubmission: {
-    subject: 'Assignment Submission Confirmation',
-    template: 'assignment-submission'
-  },
-  examReminder: {
-    subject: 'Upcoming Exam Reminder',
-    template: 'exam-reminder'
-  },
-  notice: {
-    subject: 'New Notice',
-    template: 'notice'
-  },
-  passwordReset: {
-    subject: 'Password Reset Request',
-    template: 'password-reset'
-  },
-  gradeNotification: {
-    subject: 'Grade Update Notification',
-    template: 'grade-notification'
-  }
-};
-
-// Process email queue
-emailQueue.process(async (job) => {
-  const { to, template, data, attachments } = job.data;
-
-  try {
-    const templateConfig = templates[template];
-    if (!templateConfig) {
-      throw new Error(`Template ${template} not found`);
-    }
-
-    const compiledTemplate = await loadTemplate(templateConfig.template);
-    const html = compiledTemplate(data);
-
-    const mailOptions = {
-      from: `"TaTa LMS" <${process.env.EMAIL_FROM}>`,
-      to,
-      subject: templateConfig.subject,
-      html,
-      attachments
-    };
-
-    const info = await transporter.sendMail(mailOptions);
-    logger.info(`Email sent: ${info.messageId}`);
-    return info;
-  } catch (error) {
-    logger.error('Error sending email:', error);
-    throw error;
-  }
-});
-
-// Add email to queue
-const queueEmail = async (options) => {
-  const { to, template, data, attachments, priority = 'normal' } = options;
-
-  const job = await emailQueue.add(
-    { to, template, data, attachments },
-    {
-      priority: priority === 'high' ? 1 : 2,
-      attempts: 3,
-      backoff: {
-        type: 'exponential',
-        delay: 1000
-      }
-    }
-  );
-
-  return job;
-};
-
-// Send email immediately (without queue)
-const sendEmail = async (options) => {
-  const { to, template, data, attachments } = options;
-
-  try {
-    const templateConfig = templates[template];
-    if (!templateConfig) {
-      throw new Error(`Template ${template} not found`);
-    }
-
-    const compiledTemplate = await loadTemplate(templateConfig.template);
-    const html = compiledTemplate(data);
-
-    const mailOptions = {
-      from: `"TaTa LMS" <${process.env.EMAIL_FROM}>`,
-      to,
-      subject: templateConfig.subject,
-      html,
-      attachments
-    };
-
-    const info = await transporter.sendMail(mailOptions);
-    logger.info(`Email sent: ${info.messageId}`);
-    return info;
-  } catch (error) {
-    logger.error('Error sending email:', error);
-    throw error;
-  }
+  welcome: (data) => `
+    <h1>Welcome to TaTa LMS, ${data.name}!</h1>
+    <p>Your account has been successfully created.</p>
+    <p>You can now login at: <a href="${data.loginUrl}">${data.loginUrl}</a></p>
+    <p>Thank you for joining us!</p>
+  `,
+  
+  passwordReset: (data) => `
+    <h1>Password Reset Request</h1>
+    <p>Hello ${data.name},</p>
+    <p>You requested to reset your password. Click the link below to reset it:</p>
+    <p><a href="${data.resetUrl}">Reset Password</a></p>
+    <p>This link will expire in 10 minutes.</p>
+    <p>If you didn't request this, please ignore this email.</p>
+  `,
+  
+  courseEnrollment: (data) => `
+    <h1>Course Enrollment Confirmation</h1>
+    <p>Hello ${data.name},</p>
+    <p>You have been enrolled in: <strong>${data.courseName}</strong></p>
+    <p>View the course: <a href="${data.courseUrl}">${data.courseUrl}</a></p>
+  `,
+  
+  assignmentSubmission: (data) => `
+    <h1>Assignment Submission Confirmation</h1>
+    <p>Hello ${data.name},</p>
+    <p>Your submission for <strong>${data.assignmentName}</strong> has been received.</p>
+    <p>View submission: <a href="${data.submissionUrl}">${data.submissionUrl}</a></p>
+  `,
+  
+  examReminder: (data) => `
+    <h1>Upcoming Exam Reminder</h1>
+    <p>Hello ${data.name},</p>
+    <p>You have an exam coming up: <strong>${data.examName}</strong></p>
+    <p>Date: ${data.examDate}</p>
+    <p>View exam: <a href="${data.examUrl}">${data.examUrl}</a></p>
+  `,
+  
+  gradeNotification: (data) => `
+    <h1>Grade Update</h1>
+    <p>Hello ${data.name},</p>
+    <p>Your ${data.submissionType} has been graded.</p>
+    <p>Grade: <strong>${data.grade}/100</strong></p>
+    ${data.feedback ? `<p>Feedback: ${data.feedback}</p>` : ''}
+    <p>View details: <a href="${data.submissionUrl}">${data.submissionUrl}</a></p>
+  `,
+  
+  notice: (data) => `
+    <h1>${data.noticeTitle}</h1>
+    <p>${data.noticeContent}</p>
+    <p>View full notice: <a href="${data.noticeUrl}">${data.noticeUrl}</a></p>
+  `,
+  
+  subscriptionConfirmation: (data) => `
+    <h1>Subscription Confirmation</h1>
+    <p>Hello ${data.name},</p>
+    <p>Thank you for subscribing to <strong>${data.planName}</strong>!</p>
+    <p>Your subscription is now active and will renew automatically.</p>
+    <p>Manage subscription: <a href="${data.dashboardUrl}">${data.dashboardUrl}</a></p>
+  `,
+  
+  paymentReceipt: (data) => `
+    <h1>Payment Receipt</h1>
+    <p>Hello ${data.name},</p>
+    <p>Your payment of $${data.amount} has been processed successfully.</p>
+    <p>Transaction ID: ${data.transactionId}</p>
+    <p>Date: ${data.date}</p>
+    <p>Thank you for your payment!</p>
+  `
 };
 
 // Email service methods
 const emailService = {
-  // User related
-  sendWelcomeEmail: (user) => {
-    return queueEmail({
+  // Send welcome email
+  sendWelcomeEmail: async (user) => {
+    return sendEmail({
       to: user.email,
-      template: 'welcome',
-      data: {
+      subject: 'Welcome to TaTa LMS',
+      html: templates.welcome({
         name: user.firstName,
-        loginUrl: `${process.env.FRONTEND_URL}/login`
-      }
+        loginUrl: `${process.env.FRONTEND_URL || 'http://localhost:5173'}/login`
+      })
     });
   },
 
-  sendPasswordResetEmail: (user, resetToken) => {
-    return queueEmail({
+  // Send password reset email
+  sendPasswordResetEmail: async (user, resetToken) => {
+    return sendEmail({
       to: user.email,
-      template: 'password-reset',
-      data: {
+      subject: 'Password Reset Request',
+      html: templates.passwordReset({
         name: user.firstName,
-        resetUrl: `${process.env.FRONTEND_URL}/reset-password/${resetToken}`
-      }
+        resetUrl: `${process.env.FRONTEND_URL || 'http://localhost:5173'}/reset-password/${resetToken}`
+      })
     });
   },
 
-  // Course related
-  sendCourseEnrollmentEmail: (user, course) => {
-    return queueEmail({
+  // Send course enrollment email
+  sendCourseEnrollmentEmail: async (user, course) => {
+    return sendEmail({
       to: user.email,
-      template: 'course-enrollment',
-      data: {
+      subject: 'Course Enrollment Confirmation',
+      html: templates.courseEnrollment({
         name: user.firstName,
         courseName: course.title,
-        courseUrl: `${process.env.FRONTEND_URL}/courses/${course.id}`
-      }
+        courseUrl: `${process.env.FRONTEND_URL || 'http://localhost:5173'}/courses/${course._id}`
+      })
     });
   },
 
-  // Assignment related
-  sendAssignmentSubmissionEmail: (user, assignment) => {
-    return queueEmail({
+  // Send assignment submission confirmation
+  sendAssignmentSubmissionEmail: async (user, assignment) => {
+    return sendEmail({
       to: user.email,
-      template: 'assignment-submission',
-      data: {
+      subject: 'Assignment Submission Confirmation',
+      html: templates.assignmentSubmission({
         name: user.firstName,
         assignmentName: assignment.title,
-        submissionUrl: `${process.env.FRONTEND_URL}/assignments/${assignment.id}/submissions`
-      }
+        submissionUrl: `${process.env.FRONTEND_URL || 'http://localhost:5173'}/assignments/${assignment._id}`
+      })
     });
   },
 
-  // Exam related
-  sendExamReminderEmail: (user, exam) => {
-    return queueEmail({
+  // Send exam reminder
+  sendExamReminderEmail: async (user, exam) => {
+    return sendEmail({
       to: user.email,
-      template: 'exam-reminder',
-      data: {
+      subject: 'Upcoming Exam Reminder',
+      html: templates.examReminder({
         name: user.firstName,
         examName: exam.title,
         examDate: exam.startTime,
-        examUrl: `${process.env.FRONTEND_URL}/exams/${exam.id}`
-      }
+        examUrl: `${process.env.FRONTEND_URL || 'http://localhost:5173'}/exams/${exam._id}`
+      })
     });
   },
 
-  // Notice related
-  sendNoticeEmail: (user, notice) => {
-    return queueEmail({
+  // Send grade notification
+  sendGradeNotificationEmail: async (user, submission) => {
+    return sendEmail({
       to: user.email,
-      template: 'notice',
-      data: {
-        name: user.firstName,
-        noticeTitle: notice.title,
-        noticeContent: notice.content,
-        noticeUrl: `${process.env.FRONTEND_URL}/notices/${notice.id}`
-      }
-    });
-  },
-
-  // Grade related
-  sendGradeNotificationEmail: (user, submission) => {
-    return queueEmail({
-      to: user.email,
-      template: 'grade-notification',
-      data: {
+      subject: 'Grade Update Notification',
+      html: templates.gradeNotification({
         name: user.firstName,
         submissionType: submission.type,
         grade: submission.grade,
         feedback: submission.feedback,
-        submissionUrl: `${process.env.FRONTEND_URL}/submissions/${submission.id}`
-      }
+        submissionUrl: `${process.env.FRONTEND_URL || 'http://localhost:5173'}/submissions/${submission._id}`
+      })
     });
-  }
+  },
+
+  // Send notice email
+  sendNoticeEmail: async (user, notice) => {
+    return sendEmail({
+      to: user.email,
+      subject: notice.title,
+      html: templates.notice({
+        name: user.firstName,
+        noticeTitle: notice.title,
+        noticeContent: notice.content,
+        noticeUrl: `${process.env.FRONTEND_URL || 'http://localhost:5173'}/notices/${notice._id}`
+      })
+    });
+  },
+
+  // Send subscription confirmation
+  sendSubscriptionConfirmation: async (user, organization, plan) => {
+    return sendEmail({
+      to: user.email,
+      subject: 'Subscription Confirmation',
+      html: templates.subscriptionConfirmation({
+        name: user.firstName,
+        planName: plan.name,
+        dashboardUrl: `${process.env.FRONTEND_URL || 'http://localhost:5173'}/dashboard`
+      })
+    });
+  },
+
+  // Send payment receipt
+  sendPaymentReceipt: async (user, payment) => {
+    return sendEmail({
+      to: user.email,
+      subject: 'Payment Receipt',
+      html: templates.paymentReceipt({
+        name: user.firstName,
+        amount: payment.amount,
+        transactionId: payment._id,
+        date: payment.createdAt
+      })
+    });
+  },
+
+  // Generic email sender
+  sendEmail: sendEmail
 };
 
-module.exports = emailService; 
+module.exports = emailService;

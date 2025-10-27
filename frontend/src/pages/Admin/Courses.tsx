@@ -14,6 +14,8 @@ const AdminCourses = () => {
     { to: '/admin/activity', icon: <Activity size={20} />, label: 'Activity Log' },
   ];
 
+  
+
   useEffect(() => {
     document.title = 'Course Management | TaTa LearnVerse';
   }, []);

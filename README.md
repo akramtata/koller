@@ -311,6 +311,52 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ---
 
+## 🚧 Waxyaabaha Ka Maqan Ama U Baahan Horumarin
+
+1. **Frontend**
+   - Tijaabooyin (unit/e2e tests) oo React ah (ma jiro coverage muuqda)
+   - Accessibility (a11y) features (screen reader, keyboard navigation, iwm)
+   - Internationalization (i18n) config iyo isticmaal buuxa
+   - Error Boundaries in la isticmaalo dhammaan pages/components
+   - Progressive Web App (PWA) config (manifest, service worker)
+   - Hubinta mobile responsiveness dhammaan components
+   - Kaydinta user preferences (dark/light theme, iwm)
+
+2. **Backend**
+   - API documentation (Swagger/OpenAPI) in uu si buuxda u shaqeeyo
+   - Tijaabooyin backend ah (unit/integration tests)
+   - Monitoring & error reporting (Sentry, Prometheus, iwm)
+   - Scripts ama docs cad oo ku saabsan database backup/restore
+   - Multi-tenancy isolation in la xaqiijiyo
+
+3. **DevOps & Deployment**
+   - CI/CD config (GitHub Actions, iwm)
+   - `.env.example` in la hayo oo la cusbooneysiiyo
+   - SSL certificates tijaabo iyo config
+   - Docker Compose services in la isku tijaabiyo
+
+4. **Documentation**
+   - Changelog/Release Notes rasmi ah
+
+5. **Features Checklist**
+   - Real-time notifications
+   - File sharing/permissions
+   - System performance metrics
+   - Accessibility features
+   - Support tickets
+   - Analytics dashboard
+   - Mobile app
+   - AI-powered features
+   - Multi-tenancy
+   - Advanced integrations
+   - VR/Blockchain
+   - PWA
+   - Automated backups
+   - Full test coverage
+   - i18n
+
+> Fadlan mid mid u xiro qodobadan si mashruucaaga u noqdo mid dhamaystiran oo casri ah.
+
 ## 🎉 Why Choose TaTa LMS?
 
 - **Modern Tech Stack**: Built with the latest technologies for performance and scalability

@@ -53,6 +53,12 @@ exports.protect = async (req, res, next) => {
 
       // Grant access to protected route
       req.user = user;
+      
+      // Add organization context if user has one
+      if (user.organization) {
+        req.organizationId = user.organization;
+      }
+      
       next();
     } catch (error) {
       if (error.name === 'JsonWebTokenError') {

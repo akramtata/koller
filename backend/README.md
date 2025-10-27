@@ -5,22 +5,23 @@ This is the backend system for the TaTa University Learning Management System (L
 ## Technology Stack
 
 - Node.js with Express
-- MySQL Database
-- Sequelize ORM
+- MongoDB Database
+- Mongoose ODM
 - JWT Authentication
-- Prism for code syntax highlighting
+- WebSocket for real-time features
+- Stripe for payments
 
 ## Prerequisites
 
-- Node.js (v14 or higher)
-- MySQL (v8.0 or higher)
+- Node.js (v18 or higher)
+- MongoDB (v6.0 or higher)
 - npm or yarn package manager
 
 ## Setup Instructions
 
 1. Clone the repository:
 ```bash
-git clone <repository-url>
+git clone https://github.com/akramtata/koller.git
 cd backend
 ```
 
@@ -29,49 +30,76 @@ cd backend
 npm install
 ```
 
-3. Create a `.env` file in the root directory with the following variables:
+3. Create environment configuration:
+```bash
+# Copy the example environment file
+cp config.env.example config.env
+
+# Edit config.env with your settings
+nano config.env
 ```
+
+4. Configure environment variables in `config.env`:
+```bash
+# MongoDB Configuration
+DATABASE=mongodb://localhost:27017/tata_university_lms
+
+# JWT Configuration
+JWT_SECRET=your-super-secret-jwt-key
+JWT_EXPIRES_IN=90d
+
+# Server Configuration
 PORT=5000
 NODE_ENV=development
 
-# Database Configuration
-DB_HOST=localhost
-DB_PORT=3306
-DB_NAME=jju_lms
-DB_USER=your_username
-DB_PASSWORD=your_password
-
-# JWT Configuration
-JWT_SECRET=your_jwt_secret_key
-JWT_EXPIRES_IN=24h
+# Email Configuration (optional)
+EMAIL_HOST=smtp.gmail.com
+EMAIL_PORT=587
+EMAIL_USER=your-email@gmail.com
+EMAIL_PASS=your-email-password
 
 # File Upload Configuration
-UPLOAD_PATH=uploads
 MAX_FILE_SIZE=5242880
-
-# Rate Limiting
-RATE_LIMIT_WINDOW_MS=900000
-RATE_LIMIT_MAX_REQUESTS=100
-
-# Logging
-LOG_LEVEL=info
-LOG_FILE_PATH=logs/app.log
+UPLOAD_PATH=uploads/
 ```
 
-4. Create the MySQL database:
-```sql
-CREATE DATABASE jju_lms;
-```
-
-5. Run database migrations:
+5. Start MongoDB:
 ```bash
-npm run migrate
+# Local MongoDB
+mongod
+
+# Or use Docker
+docker-compose up -d mongodb
 ```
 
-6. Start the development server:
+6. Run database seeder (optional):
+```bash
+# Seed basic data
+npm run seed
+
+# Seed SaaS data
+npm run seed:saas
+```
+
+7. Start the development server:
 ```bash
 npm run dev
 ```
+
+The server will start on `http://localhost:5000`
+
+## API Documentation
+
+When running, visit:
+- Health check: http://localhost:5000/health
+- API endpoints: http://localhost:5000/api
+
+## Default Login Credentials
+
+After seeding the database, you can use:
+- Admin: `admin@tatauniversity.edu` / `Admin@123`
+- Instructor: `john.smith@tatauniversity.edu` / `Instructor@123`
+- Student: `michael.brown@tatauniversity.edu` / `Student@123`
 
 ## API Documentation
 
